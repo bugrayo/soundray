@@ -10,9 +10,9 @@
     <RootNamespace>SoundRay</RootNamespace>
     <ApplicationIcon>Assets\soundray.ico</ApplicationIcon>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.1.0</Version>
-    <FileVersion>0.1.0.0</FileVersion>
-    <InformationalVersion>0.1 Beta</InformationalVersion>
+    <Version>0.1.1</Version>
+    <FileVersion>0.1.1.0</FileVersion>
+    <InformationalVersion>0.1.1 Beta</InformationalVersion>
     <Product>SoundRay</Product>
     <AssemblyTitle>SoundRay — Müzik İstemcisi</AssemblyTitle>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

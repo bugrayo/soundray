@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
-  <img src="https://img.shields.io/badge/version-0.1.0--Beta-orange.svg" alt="Version 0.1.0 Beta" />
+  <img src="https://img.shields.io/badge/version-0.1.1--Beta-orange.svg" alt="Version 0.1.1 Beta" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6?logo=windows&logoColor=white" alt="Platform: Windows x64" />
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 9" />
   <img src="https://img.shields.io/badge/UI-WPF-6C3FB5" alt="WPF" />
@@ -37,12 +37,12 @@
 - **Playlists** — Discover YouTube Music, Apple Music and Spotify playlists, paste playlist links, add any playlist to **My Library**; create, rename, delete and edit Spotify playlists.
 - **Library** — My Playlists, Favorites, Recently Played, Downloads and Local Music tabs, with instant navigation and background IndexedDB-free JSON persistence in `%LocalAppData%\SoundRay`.
 - **Accounts** — Spotify (browser OAuth), Apple Music (`media-user-token`) and YouTube Music (cookies) sign-in through in-app WebView2 windows with automatic token/cookie capture; advanced manual fallback included.
-- **Playback** — LibVLC engine: instant play/pause, next/previous, shuffle, repeat, seekbar, volume/mute. Spotify and Apple Music tracks play in-app from a matched source (YouTube Music first, then SoundCloud).
-- **Now Playing** — Soft blurred album-cover backdrop, cinematic scrolling/fading synchronized lyrics (LRCLIB / lyrics.ovh), stream quality indicator (e.g. `AAC · 256 kbps`) and the up-next queue.
+- **Playback** — LibVLC engine: instant play/pause, next/previous, shuffle, repeat, seekbar, volume/mute. Spotify and Apple Music tracks play in-app from a matched source (YouTube Music first, then SoundCloud). If no playable stream can be found, playback never hands off to an external app or browser — SoundRay shows an in-app error toast instead ("Open in source" stays an explicit menu action).
+- **Now Playing** — Soft blurred album-cover backdrop, synchronized lyrics rendered straight over the backdrop with smooth 60+ fps slide/scale/fade transitions (no boxed panel), a pulsing note indicator during instrumental intros, stream quality indicator (e.g. `AAC · 256 kbps`) and the up-next queue.
 - **Downloads** — Download any track (automatic fallback to a downloadable source, 3 attempts, explicit failure toast). One-press bulk download for albums, artists and playlists with skip-already-downloaded/queued summaries. Downloaded tracks show a **Downloaded** badge everywhere and play offline. Optional MP3 conversion (off by default).
 - **Statistics** — Weekly listening chart, source breakdown and most-played tracks.
 - **Services** — Per-service toggles (default on: Spotify, Apple Music, YouTube Music, Local Music; optional: SoundCloud, Internet Archive, Radio Browser).
-- **Themes & languages** — Default **Night** palette (white / gray / black) plus Lavender, Sage, Ocean, Rose and Amber. UI languages: **Türkçe, English (full), Deutsch, Français, Español**; defaults to English unless the system language is Turkish.
+- **Themes, personalization & languages** — Default **Night** palette (white / gray / black) plus Lavender, Sage, Ocean, Rose, Amber, Crimson and Emerald. Personalization options in Settings → General: start page, lyric text size (small / medium / large), backdrop motion toggle and reduce motion. UI languages: **Türkçe, English (full), Deutsch, Français, Español**; defaults to English unless the system language is Turkish, and every screen (player bar, toasts, menus, stats, services) follows the selected language.
 
 ## SCREENSHOTS
 
@@ -64,18 +64,18 @@
     <td align="center"><img src="docs/screenshots/playlists.png" alt="Playlists" /><br/><sub><b>Playlists</b> — provider sections, link import, search</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings.png" alt="Settings" /><br/><sub><b>Settings</b> — theme palettes and UI language</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" alt="Settings" /><br/><sub><b>Settings</b> — palettes, language and personalization</sub></td>
     <td align="center"><img src="docs/screenshots/about.png" alt="About" /><br/><sub><b>About</b> — version, license and third-party components</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/statistics.png" alt="Statistics" /><br/><sub><b>Statistics</b> — weekly chart, source split, most played</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/now-playing.png" alt="Now Playing" /><br/><sub><b>Now Playing</b> — lyrics over the blurred backdrop</sub></td>
   </tr>
 </table>
 
 ## INSTALLATION
 
-1. Download **`SoundRay-Setup-0.1.0-Beta.exe`** from the [latest release](https://github.com/bugrayo/soundray/releases/latest).
+1. Download **`SoundRay-Setup-0.1.1-Beta.exe`** from the [latest release](https://github.com/bugrayo/soundray/releases/latest).
 2. Run the installer (Inno Setup; Turkish, English, German, French and Spanish setup languages).
 3. Launch **SoundRay** from the Start menu.
 
@@ -95,7 +95,7 @@ dotnet build
 # Self-contained publish (used by setup.iss)
 dotnet publish -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false -o .\publish
 
-# Installer (setup.iss in project root; output: .\dist\SoundRay-Setup-0.1.0-Beta.exe)
+# Installer (setup.iss in project root; output: .\dist\SoundRay-Setup-0.1.1-Beta.exe)
 ISCC.exe setup.iss
 ```
 

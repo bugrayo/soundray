@@ -1,8 +1,8 @@
 ; SoundRay — Inno Setup 6 kurulum betiği
-; Derleme:  ISCC.exe setup.iss   (çıktı: .\dist\SoundRay-Setup-0.1.0.exe)
+; Derleme:  ISCC.exe setup.iss   (çıktı: .\dist\SoundRay-Setup-0.1.1-Beta.exe)
 
 #define MyAppName "SoundRay"
-#define MyAppVersion "0.1.0-Beta"
+#define MyAppVersion "0.1.1-Beta"
 #define MyAppPublisher "bugrayo"
 #define MyAppURL "https://github.com/bugrayo"
 #define MyAppExeName "SoundRay.exe"
@@ -11,7 +11,7 @@
 AppId={{B7E4C1A2-5F3D-4E6A-9C2B-7D1F8A3E6C40}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} 0.1.0 Beta
+AppVerName={#MyAppName} 0.1.1 Beta
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
@@ -30,10 +30,10 @@ SetupIconFile=Assets\soundray.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 LicenseFile=LICENSE
-VersionInfoVersion=0.1.0.0
+VersionInfoVersion=0.1.1.0
 VersionInfoDescription=SoundRay Setup
 VersionInfoProductName={#MyAppName}
-VersionInfoProductVersion=0.1.0
+VersionInfoProductVersion=0.1.1
 
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
