@@ -274,7 +274,7 @@ public class SearchViewModel : ObservableObject, IPageViewModel
         IsSearching = true;
         Results.Clear();
         _errorText = string.Empty;
-        _resultSummary = "Aranıyor…";
+        _resultSummary = Loc.Tr("Aranıyor…");
         NotifyState();
 
         if (targets.Count == 0)

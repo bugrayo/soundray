@@ -330,10 +330,11 @@ public partial class TrackList : UserControl
     {
         if (track == null) return;
         var owner = Window.GetWindow(this);
-        var message = $"“{track.Title}” parçasının indirilen dosyası bu bilgisayardan silinsin mi?\n\nParçayı istediğin zaman yeniden indirebilirsin.";
+        var message = Loc.F("del_download_msg", track.Title);
+        var title = Loc.Tr("İndirilmişi sil");
         var result = owner != null
-            ? MessageBox.Show(owner, message, "İndirilmişi sil", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
-            : MessageBox.Show(message, "İndirilmişi sil", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            ? MessageBox.Show(owner, message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
+            : MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (result != MessageBoxResult.Yes) return;
 
         if (AppServices.Downloads.DeleteDownloaded(track))
@@ -372,17 +373,17 @@ public partial class TrackList : UserControl
             return;
         }
         _contextTrack = track;
-        MenuFav.Header = track.IsFavorite ? "Favorilerden çıkar" : "Favorilere ekle";
+        MenuFav.Header = track.IsFavorite ? Loc.Tr("Favorilerden çıkar") : Loc.Tr("Favorilere ekle");
         var svc = AppServices.GetService(track.SourceId);
         var canDownload = track.ShowDownloadButton;
         MenuDownload.Visibility = canDownload ? Visibility.Visible : Visibility.Collapsed;
-        MenuDownload.Header = track.IsDownloading ? "İndiriliyor…" : "İndir";
+        MenuDownload.Header = track.IsDownloading ? Loc.Tr("İndiriliyor…") : Loc.Tr("İndir");
         MenuDownload.IsEnabled = canDownload;
         MenuDeleteDownload.Visibility = track.CanDeleteDownload ? Visibility.Visible : Visibility.Collapsed;
 
         var removeCmd = RemoveCommand;
         MenuRemove.Visibility = removeCmd != null ? Visibility.Visible : Visibility.Collapsed;
-        MenuRemove.Header = string.IsNullOrWhiteSpace(RemoveLabel) ? "Listeden çıkar" : RemoveLabel;
+        MenuRemove.Header = string.IsNullOrWhiteSpace(RemoveLabel) ? Loc.Tr("Listeden çıkar") : Loc.Tr(RemoveLabel);
         MenuRemove.IsEnabled = removeCmd?.CanExecute(track) ?? false;
 
         var isFile = track.SourceId is "local" or "download";
@@ -390,7 +391,7 @@ public partial class TrackList : UserControl
         MenuFolder.Visibility = isFile && hasFile ? Visibility.Visible : Visibility.Collapsed;
         var hasSource = !string.IsNullOrWhiteSpace(track.SourceUrl);
         MenuSource.Visibility = !isFile && (hasSource || (svc != null && track.SourceId is not "local")) ? Visibility.Visible : Visibility.Collapsed;
-        MenuSource.Header = track.SourceId switch
+        MenuSource.Header = Loc.Tr(track.SourceId switch
         {
             "apple" => "Apple Music'te aç",
             "ytmusic" => "YouTube Music'te aç",
@@ -399,7 +400,7 @@ public partial class TrackList : UserControl
             "archive" => "Internet Archive'da aç",
             "spotify" => "Spotify'da aç",
             _ => "Kaynağında aç"
-        };
+        });
     }
 
     private void OnMenuPlay(object sender, RoutedEventArgs e)

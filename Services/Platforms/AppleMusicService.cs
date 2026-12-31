@@ -280,7 +280,7 @@ public class AppleMusicService : MusicServiceBase
             if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array) return list;
             foreach (var item in data.EnumerateArray())
             {
-                var info = ParsePlaylist(item, "Kitaplığın");
+                var info = ParsePlaylist(item, Loc.Tr("Kitaplığın"));
                 if (info != null) list.Add(info);
             }
         }
@@ -298,7 +298,7 @@ public class AppleMusicService : MusicServiceBase
         if (mine.Count > 0)
         {
             foreach (var p in mine) seen.Add(p.Id);
-            sections.Add(new PlaylistSection { Title = "Kitaplığın", SourceId = Id, Items = mine });
+            sections.Add(new PlaylistSection { Title = Loc.Tr("Kitaplığın"), SourceId = Id, Items = mine });
         }
 
         var json = await AmpGetAsync(
@@ -322,7 +322,7 @@ public class AppleMusicService : MusicServiceBase
         foreach (var chart in charts)
         {
             var title = GetString(chart, "name");
-            if (string.IsNullOrWhiteSpace(title)) title = "Popüler Listeler";
+            if (string.IsNullOrWhiteSpace(title)) title = Loc.Tr("Popüler Listeler");
             if (!chart.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array) continue;
 
             var items = new List<PlaylistInfo>();
@@ -599,7 +599,7 @@ public class AppleMusicService : MusicServiceBase
             SourceId = "apple",
             Name = name,
             ArtworkUrl = AppleArtwork(art),
-            Subtitle = "Sanatçı",
+            Subtitle = Loc.Tr("Sanatçı"),
             SourceUrl = string.IsNullOrWhiteSpace(url) ? $"https://music.apple.com/{Storefront}/artist/{id}" : url,
             Extra = name
         };

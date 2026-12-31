@@ -444,19 +444,19 @@ public class DownloadManager
         // Zaten tamamlanmış mı? (farklı platformdan indirilmiş aynı şarkı dahil)
         if (GetDownloadedPath(track) != null)
         {
-            _notifications.Info("Zaten indirildi", $"{track.DisplayArtist} — {track.Title} listelerinde mevcut.");
+            _notifications.Info("Zaten indirildi", Loc.F("already_in_playlists_fmt", track.DisplayArtist, track.Title));
             return null;
         }
         var done = Items.FirstOrDefault(i => i.Track.Id == track.Id && i.Status == DownloadStatus.Completed && i.FilePath != null && File.Exists(i.FilePath));
         if (done != null)
         {
-            _notifications.Info("Zaten indirildi", $"{track.DisplayArtist} — {track.Title} kitaplığında mevcut.");
+            _notifications.Info("Zaten indirildi", Loc.F("already_in_library_fmt", track.DisplayArtist, track.Title));
             return done;
         }
         var active = Items.FirstOrDefault(i => i.Track.Id == track.Id && i.IsActive);
         if (active != null)
         {
-            _notifications.Info("Zaten kuyrukta", $"{track.DisplayArtist} — {track.Title} indiriliyor.");
+            _notifications.Info("Zaten kuyrukta", Loc.F("already_downloading_fmt", track.DisplayArtist, track.Title));
             return active;
         }
 
@@ -555,10 +555,10 @@ public class DownloadManager
 
         if (queued > 0)
         {
-            var parts = new List<string> { $"{queued} parça kuyruğa alındı" };
-            if (alreadyDownloaded > 0) parts.Add($"{alreadyDownloaded} zaten indirilmiş");
-            if (alreadyQueued > 0) parts.Add($"{alreadyQueued} zaten kuyrukta");
-            if (notDownloadable > 0) parts.Add($"{notDownloadable} indirilemiyor");
+            var parts = new List<string> { Loc.F("queue_added_fmt", queued) };
+            if (alreadyDownloaded > 0) parts.Add(Loc.F("already_downloaded_fmt", alreadyDownloaded));
+            if (alreadyQueued > 0) parts.Add(Loc.F("already_queued_fmt", alreadyQueued));
+            if (notDownloadable > 0) parts.Add(Loc.F("not_downloadable_fmt", notDownloadable));
             _notifications.Success("İndirme kuyruğa alındı", string.Join(" · ", parts));
             Changed?.Invoke(this, EventArgs.Empty);
             Pump();
@@ -615,7 +615,7 @@ public class DownloadManager
                     item.Status = DownloadStatus.Downloading;
                     item.Progress = 0;
                     item.Error = null;
-                    item.StatusText = attemptNo == 1 ? "İndiriliyor…" : $"Yeniden deneniyor ({attemptNo}/{maxAttempts})…";
+                    item.StatusText = attemptNo == 1 ? Loc.Tr("İndiriliyor…") : Loc.F("status_retry_fmt", attemptNo, maxAttempts);
                 });
 
                 try
@@ -632,8 +632,8 @@ public class DownloadManager
                         {
                             item.Status = DownloadStatus.Downloading;
                             item.StatusText = service.Id == "ytmusic"
-                                ? (attemptNo == 1 ? "En yüksek kalite indiriliyor…" : $"Yeniden deneniyor ({attemptNo}/{maxAttempts})…")
-                                : (attemptNo == 1 ? "İndiriliyor…" : $"Yeniden deneniyor ({attemptNo}/{maxAttempts})…");
+                                ? (attemptNo == 1 ? Loc.T("status_downloading_hq") : Loc.F("status_retry_fmt", attemptNo, maxAttempts))
+                                : (attemptNo == 1 ? Loc.Tr("İndiriliyor…") : Loc.F("status_retry_fmt", attemptNo, maxAttempts));
                             item.Error = null;
                         });
 
@@ -735,7 +735,7 @@ public class DownloadManager
                     try
                     {
                         _notifications.Error("İndirme başarısız",
-                            $"{track.DisplayArtist} — {track.Title} üç denemeye rağmen indirilemedi: {error}");
+                            Loc.F("download_failed_msg_fmt", track.DisplayArtist, track.Title, error));
                     }
                     catch { }
                 }

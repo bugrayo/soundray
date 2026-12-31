@@ -84,8 +84,8 @@ public partial class YouTubeSignInWindow : Window
         {
             _coreReady = false;
             ShowError(
-                "Giriş penceresi açılamadı",
-                "Microsoft Edge WebView2 çalışma zamanı başlatılamadı. Edge WebView2 Runtime'ı kurduktan sonra tekrar dene ya da aşağıdaki “Tarayıcıda Aç” düğmesini kullanıp cookies.txt dosyasını Ayarlar > Servisler bölümünden seç.\n\n" + ex.Message);
+                Loc.Tr("Giriş penceresi açılamadı"),
+                Loc.Tr("Microsoft Edge WebView2 çalışma zamanı başlatılamadı. Edge WebView2 Runtime'ı kurduktan sonra tekrar dene ya da aşağıdaki “Tarayıcıda Aç” düğmesini kullanıp çerezleri cookies.txt olarak Ayarlar > Servisler bölümünden seç.") + "\n\n" + ex.Message);
         }
     }
 
@@ -115,8 +115,8 @@ public partial class YouTubeSignInWindow : Window
         if (!e.IsSuccess && !_firstNavigationDone)
         {
             ShowError(
-                "Google giriş sayfası yüklenemedi",
-                "İnternet bağlantını kontrol edip tekrar dene. Sayfa açılmazsa tarayıcıdan YouTube Music'e giriş yapıp çerezlerini cookies.txt olarak dışa aktarabilir ve Ayarlar > Servisler bölümünden seçebilirsin.");
+                Loc.Tr("Google giriş sayfası yüklenemedi"),
+                Loc.Tr("İnternet bağlantını kontrol edip tekrar dene. Sayfa açılmazsa tarayıcıdan YouTube Music'e giriş yapıp çerezlerini cookies.txt olarak dışa aktarabilir ve Ayarlar > Servisler bölümünden seçebilirsin."));
             return;
         }
         _firstNavigationDone = true;
@@ -126,9 +126,9 @@ public partial class YouTubeSignInWindow : Window
 
         var host = Browser.Source?.Host ?? string.Empty;
         if (host.Contains("youtube.com", StringComparison.OrdinalIgnoreCase))
-            SetStatus("Giriş bekleniyor… Google hesabınla giriş yaptığında pencere kendiliğinden kapanır.", false);
+            SetStatus(Loc.Tr("Giriş bekleniyor… Google hesabınla giriş yaptığında pencere kendiliğinden kapanır."), false);
         else
-            SetStatus("Google hesabıyla giriş yapılıyor…", false);
+            SetStatus(Loc.Tr("Google hesabıyla giriş yapılıyor…"), false);
 
         await CheckForLoginAsync();
     }
@@ -231,7 +231,7 @@ public partial class YouTubeSignInWindow : Window
         _captured = true;
         _poll?.Stop();
         CapturedCookiesPath = cookiesPath;
-        SetStatus("Giriş algılandı · YouTube Music hesabın bağlanıyor…", true);
+        SetStatus(Loc.Tr("Giriş algılandı · YouTube Music hesabın bağlanıyor…"), true);
 
         var closeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         closeTimer.Tick += (_, _) =>
@@ -274,7 +274,7 @@ public partial class YouTubeSignInWindow : Window
         ErrorTitle.Text = title;
         ErrorText.Text = message;
         ErrorPanel.Visibility = Visibility.Visible;
-        SetStatus("Bağlantı kurulamadı", false);
+        SetStatus(Loc.Tr("Bağlantı kurulamadı"), false);
     }
 
     private void OnReloadClick(object sender, RoutedEventArgs e)

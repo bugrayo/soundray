@@ -80,7 +80,7 @@ public class HomeViewModel : ObservableObject, IPageViewModel
         }
     }
 
-    public string HeroSubtitle => "Bugün ne dinlemek istersin? Tek aramayla şarkı bul, tek tıkla çal, istersen çevrimdışı için indir.";
+    public string HeroSubtitle => Loc.T("home_hero");
 
     public bool HasRecents => Recents.Count > 0;
     public bool HasFavorites => Favorites.Count > 0;
@@ -94,10 +94,10 @@ public class HomeViewModel : ObservableObject, IPageViewModel
         get
         {
             var parts = new List<string>();
-            if (Favorites.Count > 0) parts.Add($"{Favorites.Count} favori");
-            if (Recents.Count > 0) parts.Add($"{Recents.Count} son çalınan");
-            if (Downloads.Count > 0) parts.Add($"{Downloads.Count} indirme");
-            return parts.Count == 0 ? "Henüz içerik yok" : string.Join(" · ", parts);
+            if (Favorites.Count > 0) parts.Add(Loc.F("home_fav_fmt", Favorites.Count));
+            if (Recents.Count > 0) parts.Add(Loc.F("home_recent_fmt", Recents.Count));
+            if (Downloads.Count > 0) parts.Add(Loc.F("home_dl_fmt", Downloads.Count));
+            return parts.Count == 0 ? Loc.T("home_no_content") : string.Join(" · ", parts);
         }
     }
 

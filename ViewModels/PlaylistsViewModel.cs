@@ -52,9 +52,9 @@ public class PlaylistItemVm : ObservableObject
         {
             var parts = new List<string>();
             if (!string.IsNullOrWhiteSpace(_info.Owner)) parts.Add(_info.Owner.Trim());
-            if (_info.TrackCount > 0) parts.Add($"{_info.TrackCount} parça");
-            if (IsPasted) parts.Add("bağlantı");
-            return parts.Count > 0 ? string.Join(" · ", parts) : "Çalma listesi";
+            if (_info.TrackCount > 0) parts.Add(Loc.F("track_count_fmt", _info.TrackCount));
+            if (IsPasted) parts.Add(Loc.Tr("bağlantı"));
+            return parts.Count > 0 ? string.Join(" · ", parts) : Loc.Tr("Çalma listesi");
         }
     }
 
@@ -219,7 +219,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
     private string? SelectedOriginKey => SelectedPlaylist == null ? null : $"{_providerId}:{SelectedPlaylist.Key}";
 
     public bool IsSelectedInLibrary => _library.FindPlaylistByOrigin(SelectedOriginKey) != null;
-    public string AddToLibraryText => IsSelectedInLibrary ? "Kitaplığımda" : "Kitaplığıma Ekle";
+    public string AddToLibraryText => Loc.Tr(IsSelectedInLibrary ? "Kitaplığımda" : "Kitaplığıma Ekle");
 
     private void AddSelectedToLibrary()
     {
@@ -227,7 +227,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
         if (item == null || SelectedTracks.Count == 0) return;
         var originKey = SelectedOriginKey;
         var playlist = _library.AddPlaylist(SelectedName, item.ArtworkUrl, SelectedTracks, originKey);
-        _notify.Success("Kitaplığına eklendi", $"“{playlist.Name}” artık Kitaplık > Listelerim'de.");
+        _notify.Success("Kitaplığına eklendi", Loc.F("playlist_added_to_library", playlist.Name));
         OnPropertyChanged(nameof(IsSelectedInLibrary));
         OnPropertyChanged(nameof(AddToLibraryText));
         CommandManager.InvalidateRequerySuggested();
@@ -339,9 +339,9 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
     public bool ShowCreatePlaylist => _providerId == "spotify" && _spotify?.IsLoggedIn == true && !_spotify.NeedsReconnectForLibrary;
     public bool ShowNoSections => !IsLoadingSections && !HasSections && !ShowSpotifySignIn && !ShowSpotifyReconnect && !HasSectionError && !_searchActive;
 
-    public string NoSectionsText => string.IsNullOrEmpty(_providerId)
+    public string NoSectionsText => Loc.Tr(string.IsNullOrEmpty(_providerId)
         ? "Etkin servis yok. Ayarlar > Servisler'den bir servis aç."
-        : "Liste bulunamadı. Yukarıdan arayabilir ya da bir liste bağlantısı yapıştırabilirsin.";
+        : "Liste bulunamadı. Yukarıdan arayabilir ya da bir liste bağlantısı yapıştırabilirsin.");
 
     public bool IsConnecting
     {
@@ -356,9 +356,9 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
         }
     }
 
-    public string ConnectButtonText => IsConnecting
+    public string ConnectButtonText => Loc.Tr(IsConnecting
         ? "Tarayıcıda giriş bekleniyor…"
-        : ShowSpotifyReconnect ? "Yeniden Bağlan" : "Spotify ile Bağlan";
+        : ShowSpotifyReconnect ? "Yeniden Bağlan" : "Spotify ile Bağlan");
 
     // ---------------------------------------------------------------- sol panel formları
     public string PlaylistQuery
@@ -412,7 +412,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
                 !info.Owner.Contains("Spotify", StringComparison.OrdinalIgnoreCase) && !info.Owner.Contains("YouTube", StringComparison.OrdinalIgnoreCase))
                 parts.Add(info.Owner.Trim());
             var count = SelectedTracks.Count > 0 ? SelectedTracks.Count : info.TrackCount;
-            if (count > 0) parts.Add($"{count} parça");
+            if (count > 0) parts.Add(Loc.F("track_count_fmt", count));
             return string.Join(" · ", parts);
         }
     }
@@ -443,12 +443,12 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
 
     public bool HasPlaylistError => !string.IsNullOrWhiteSpace(PlaylistError);
 
-    public string TracksEmptyText => CanEditSelected
+    public string TracksEmptyText => Loc.Tr(CanEditSelected
         ? "Bu listede henüz parça yok. Yukarıdan şarkı arayıp ekleyebilirsin."
-        : "Bu listede parça bulunamadı.";
+        : "Bu listede parça bulunamadı.");
 
     public string TracksEmptyGlyph => "\uE8FD";
-    public string RemoveLabel => "Listeden çıkar";
+    public string RemoveLabel => Loc.Tr("Listeden çıkar");
 
     /// <summary>TrackList'e bağlanır; yalnızca düzenlenebilir Spotify listelerinde "listeden çıkar" eylemi sunar.</summary>
     public ICommand? ActiveRemoveCommand => CanEditSelected ? RemoveTrackCommand : null;
@@ -659,13 +659,13 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
         Sections.Clear();
         if (_searchActive)
         {
-            var searchSec = new PlaylistSectionVm(string.IsNullOrWhiteSpace(PlaylistQuery) ? "Liste arama sonuçları" : $"Liste arama sonuçları · “{PlaylistQuery.Trim()}”");
+            var searchSec = new PlaylistSectionVm(string.IsNullOrWhiteSpace(PlaylistQuery) ? Loc.Tr("Liste arama sonuçları") : Loc.F("search_results_for_fmt", PlaylistQuery.Trim()));
             foreach (var it in _searchItems) searchSec.Items.Add(it);
             Sections.Add(searchSec);
         }
         if (_pastedItems.Count > 0)
         {
-            var pastedSec = new PlaylistSectionVm("Bağlantıdan eklenenler");
+            var pastedSec = new PlaylistSectionVm(Loc.Tr("Bağlantıdan eklenenler"));
             foreach (var it in _pastedItems) pastedSec.Items.Add(it);
             Sections.Add(pastedSec);
         }
@@ -730,7 +730,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
             _searchItems = res.Select(p => new PlaylistItemVm(p)).ToList();
             if (_searchItems.Count == 0)
             {
-                _notify.Info("Liste bulunamadı", $"“{q}” için {ProviderName(provider)} çalma listesi eşleşmedi.");
+                _notify.Info("Liste bulunamadı", Loc.F("playlists_found_for_fmt", q, ProviderName(provider)));
             }
         }
         catch (OperationCanceledException) { return; }
@@ -793,7 +793,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
         var svc = GetService(source);
         if (svc == null)
         {
-            _notify.Warning("Kaynak bulunamadı", $"{ProviderName(source)} servisi yüklenmedi.");
+            _notify.Warning("Kaynak bulunamadı", Loc.F("provider_not_loaded_fmt", ProviderName(source)));
             return;
         }
         if (source == "spotify" && _spotify?.NeedsReconnectForLibrary == true)
@@ -1145,10 +1145,12 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
         if (item == null || svc == null || !CanEditSelected) return;
 
         var owner = Application.Current?.MainWindow;
+        var delTitle = Loc.Tr("Listeyi sil");
+        var delMsg = Loc.F("delete_spotify_playlist_msg", item.Info.Name);
         var answer = owner != null
-            ? MessageBox.Show(owner, $"“{item.Info.Name}” Spotify çalma listesi hesabından silinsin mi? Bu işlem geri alınamaz.", "Listeyi sil",
+            ? MessageBox.Show(owner, delMsg, delTitle,
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
-            : MessageBox.Show($"“{item.Info.Name}” Spotify çalma listesi hesabından silinsin mi? Bu işlem geri alınamaz.", "Listeyi sil",
+            : MessageBox.Show(delMsg, delTitle,
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
 
@@ -1257,7 +1259,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
             OnPropertyChanged(nameof(HasAddResults));
             if (AddResults.Count == 0)
             {
-                _notify.Info("Şarkı bulunamadı", $"“{q}” için Spotify sonucu yok.");
+                _notify.Info("Şarkı bulunamadı", Loc.F("spotify_song_no_result_fmt", q));
             }
         }
         catch (OperationCanceledException) { }
@@ -1285,7 +1287,7 @@ public class PlaylistsViewModel : ObservableObject, IPageViewModel
                 _notify.Warning("Şarkı eklenemedi", "Spotify isteği reddetti.");
                 return;
             }
-            _notify.Success("Listeye eklendi", $"{track.DisplayArtist} — {track.Title}");
+            _notify.Success(Loc.T("added_to_playlist"), $"{track.DisplayArtist} — {track.Title}");
             if (ReferenceEquals(SelectedPlaylist, item))
             {
                 if (SelectedTracks.All(t => !string.Equals(t.Id, track.Id, StringComparison.Ordinal)))

@@ -49,7 +49,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             Log("Startup failure: " + ex);
-            MessageBox.Show("SoundRay başlatılamadı:\n\n" + ex.Message, "SoundRay", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.T("startup_failed") + ex.Message, "SoundRay", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }

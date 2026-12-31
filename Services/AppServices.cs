@@ -29,6 +29,9 @@ public static class AppServices
 
         AppPaths.EnsureCreated();
         Settings = new SettingsService();
+        // Dil, görünüm modelleri oluşturulmadan önce ayarlanmalı; aksi halde kurulum sırasında
+        // hesaplanan metinler (başlangıç sayfası, söz boyutu vb.) kaynak dilde (Türkçe) donar.
+        Loc.Initialize(Settings.Settings.Language);
         Artwork = new ArtworkService();
         Notifications = new NotificationService();
         Local = new LocalMusicService();

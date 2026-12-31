@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
+using SoundRay.Services;
 
 namespace SoundRay.Models;
 
@@ -35,13 +36,13 @@ public class Track : INotifyPropertyChanged
 
     [JsonIgnore]
     public string DurationText => IsLive
-        ? "CANLI"
+        ? Loc.Tr("CANLI")
         : Duration.TotalSeconds >= 1
             ? (Duration.TotalHours >= 1 ? Duration.ToString(@"h\:mm\:ss") : Duration.ToString(@"m\:ss"))
             : "—";
 
     [JsonIgnore]
-    public string DisplayArtist => string.IsNullOrWhiteSpace(Artist) ? "Bilinmeyen sanatçı" : Artist;
+    public string DisplayArtist => string.IsNullOrWhiteSpace(Artist) ? Loc.Tr("Bilinmeyen sanatçı") : Artist;
 
     [JsonIgnore]
     public string Subtitle => string.IsNullOrWhiteSpace(Album) || Album == DisplayArtist
@@ -49,7 +50,7 @@ public class Track : INotifyPropertyChanged
         : $"{DisplayArtist} · {Album}";
 
     [JsonIgnore]
-    public string SourceName => SourceId switch
+    public string SourceName => Loc.Tr(SourceId switch
     {
         "spotify" => "Spotify",
         "apple" => "Apple Music",
@@ -60,7 +61,7 @@ public class Track : INotifyPropertyChanged
         "local" => "Yerel",
         "download" => "İndirildi",
         _ => SourceId
-    };
+    });
 
     [JsonIgnore]
     public string SourceGlyph => SourceId switch
@@ -159,17 +160,17 @@ public class Track : INotifyPropertyChanged
     {
         get
         {
-            if (SourceId == "local") return "Bilgisayarındaki dosya";
-            if (SourceId == "download") return "İndirildi · çevrimdışı oynatılabilir";
-            if (IsDownloaded) return "İndirildi · çevrimdışı oynatılabilir";
-            if (IsDownloading) return $"İndiriliyor · %{DownloadProgress:0}";
-            if (SourceId == "radio" || IsLive) return "Canlı yayın · indirilemez";
-            return CanBeDownloaded ? "İndirilebilir · en yüksek kalite" : "Akış olarak çalar";
+            if (SourceId == "local") return Loc.Tr("Bilgisayarındaki dosya");
+            if (SourceId == "download") return Loc.Tr("İndirildi · çevrimdışı oynatılabilir");
+            if (IsDownloaded) return Loc.Tr("İndirildi · çevrimdışı oynatılabilir");
+            if (IsDownloading) return Loc.F("avail_downloading", DownloadProgress);
+            if (SourceId == "radio" || IsLive) return Loc.Tr("Canlı yayın · indirilemez");
+            return CanBeDownloaded ? Loc.Tr("İndirilebilir · en yüksek kalite") : Loc.Tr("Akış olarak çalar");
         }
     }
 
     [JsonIgnore]
-    public string SourceDetail => SourceId switch
+    public string SourceDetail => Loc.Tr(SourceId switch
     {
         "ytmusic" or "youtube" => "YouTube Music · yüksek kaliteli ses akışı",
         "spotify" => "Spotify · eşleşen akışla uygulamada çalar",
@@ -180,7 +181,7 @@ public class Track : INotifyPropertyChanged
         "local" => "Yerel dosya",
         "download" => "İndirilen dosya",
         _ => SourceName
-    };
+    });
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

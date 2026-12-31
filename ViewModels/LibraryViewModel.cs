@@ -16,7 +16,7 @@ public class LibraryPlaylistItem
     public string Name { get; init; } = string.Empty;
     public string? ArtworkUrl { get; init; }
     public int TrackCount { get; init; }
-    public string TrackCountText => $"{TrackCount} parça";
+    public string TrackCountText => Loc.F("track_count_fmt", TrackCount);
 }
 
 public class LibraryViewModel : ObservableObject, IPageViewModel
@@ -325,10 +325,11 @@ public class LibraryViewModel : ObservableObject, IPageViewModel
     {
         if (item == null) return;
         var owner = Application.Current?.MainWindow;
+        var title = Loc.Tr("Listeyi kaldır");
         var result = owner != null
-            ? MessageBox.Show(owner, $"“{item.Name}” listesi kitaplığından kaldırılsın mı? Şarkıların diskteki dosyaları silinmez.", "Listeyi kaldır",
+            ? MessageBox.Show(owner, Loc.F("remove_playlist_msg", item.Name), title,
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
-            : MessageBox.Show($"“{item.Name}” listesi kitaplığından kaldırılsın mı?", "Listeyi kaldır",
+            : MessageBox.Show(Loc.F("remove_playlist_msg_short", item.Name), title,
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (result != MessageBoxResult.Yes) return;
         if (SelectedPlaylist?.Id == item.Id) SelectedPlaylist = null;
@@ -372,28 +373,28 @@ public class LibraryViewModel : ObservableObject, IPageViewModel
     {
         if (IsScanning)
         {
-            ScanStatus = string.IsNullOrEmpty(_liveScanMessage) ? "Klasörler taranıyor…" : _liveScanMessage;
+            ScanStatus = string.IsNullOrEmpty(_liveScanMessage) ? Loc.Tr("Klasörler taranıyor…") : _liveScanMessage;
             return;
         }
         var last = _library.Data.LastScan;
         ScanStatus = _library.Folders.Count == 0
-            ? "Henüz klasör eklenmedi"
+            ? Loc.Tr("Henüz klasör eklenmedi")
             : last.HasValue
                 ? $"Son tarama: {last.Value.ToLocalTime():dd.MM.yyyy HH:mm}"
-                : "Henüz taranmadı";
+                : Loc.Tr("Henüz taranmadı");
     }
 
     private async Task AddFolderAsync()
     {
         try
         {
-            var dialog = new OpenFolderDialog { Title = "Müzik klasörü seç", Multiselect = false };
+            var dialog = new OpenFolderDialog { Title = Loc.Tr("Müzik klasörü seç"), Multiselect = false };
             if (dialog.ShowDialog() != true) return;
             var folder = dialog.FolderName;
             if (string.IsNullOrWhiteSpace(folder)) return;
             _notify.Info("Klasör ekleniyor", "Parçalar taranıyor…");
             await _library.AddFolderAsync(folder);
-            _notify.Success("Tarama tamamlandı", $"{LocalTracks.Count} parça bulundu.");
+            _notify.Success("Tarama tamamlandı", Loc.F("track_count_found_fmt", LocalTracks.Count));
         }
         catch (Exception ex)
         {
@@ -420,7 +421,7 @@ public class LibraryViewModel : ObservableObject, IPageViewModel
         try
         {
             await _library.RescanAsync(progress);
-            _notify.Success("Kitaplık güncellendi", $"{LocalTracks.Count} parça tarandı.");
+            _notify.Success("Kitaplık güncellendi", Loc.F("track_count_scanned_fmt", LocalTracks.Count));
         }
         catch (Exception ex)
         {

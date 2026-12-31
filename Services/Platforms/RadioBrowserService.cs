@@ -125,7 +125,7 @@ public class RadioBrowserService : MusicServiceBase
             string? formattedTags = FormatTags(tagsText);
             string artist = !string.IsNullOrWhiteSpace(formattedTags)
                 ? formattedTags
-                : (!string.IsNullOrWhiteSpace(country) ? country : "Canlı Radyo");
+                : (!string.IsNullOrWhiteSpace(country) ? country : Loc.Tr("Canlı Radyo"));
 
             string album = BuildAlbumText(codec, bitrate);
 
@@ -157,13 +157,13 @@ public class RadioBrowserService : MusicServiceBase
         bool hasBitrate = bitrate > 0;
 
         if (!hasCodec && !hasBitrate)
-            return "Canlı Radyo";
+            return Loc.Tr("Canlı Radyo");
 
         string suffix = hasCodec && hasBitrate
             ? $"{codec} {bitrate} kbps"
             : (hasCodec ? codec! : $"{bitrate} kbps");
 
-        return $"Canlı Radyo · {suffix}";
+        return Loc.Tr("Canlı Radyo") + $" · {suffix}";
     }
 
     private static string? FormatTags(string? rawTags)

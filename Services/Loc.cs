@@ -70,6 +70,9 @@ public sealed class Loc : INotifyPropertyChanged
         LanguageChanged?.Invoke();
     }
 
+    private static readonly Dictionary<string, string> _trToKey = new(StringComparer.Ordinal);
+    private static readonly object _revLock = new();
+
     public static string T(string? key)
     {
         if (string.IsNullOrEmpty(key)) return string.Empty;
@@ -78,6 +81,25 @@ public sealed class Loc : INotifyPropertyChanged
         if (CurrentCode != "en" && _tables.TryGetValue("en", out var en) && en.TryGetValue(key!, out var e) && !string.IsNullOrEmpty(e)) return e;
         if (_tr.TryGetValue(key!, out var t) && !string.IsNullOrEmpty(t)) return t;
         return key!;
+    }
+
+    /// <summary>Koddan gelen Türkçe bir metni (çeviri sözlüğünde karşılığı varsa) seçili dile çevirir; yoksa aynen döndürür.</summary>
+    public static string Tr(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        if (string.Equals(CurrentCode, "tr", StringComparison.OrdinalIgnoreCase)) return text!;
+        EnsureLoaded();
+        string? key;
+        lock (_revLock)
+        {
+            if (_trToKey.Count == 0 && _tables.TryGetValue("tr", out var trTable))
+            {
+                foreach (var kv in trTable)
+                    if (!string.IsNullOrEmpty(kv.Value)) _trToKey[kv.Value] = kv.Key;
+            }
+            _trToKey.TryGetValue(text!, out key);
+        }
+        return key != null ? T(key) : text!;
     }
 
     public static string F(string key, params object?[] args)

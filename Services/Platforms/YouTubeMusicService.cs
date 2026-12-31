@@ -422,7 +422,7 @@ public class YouTubeMusicService : MusicServiceBase
                     SourceId = "ytmusic",
                     Name = name,
                     ArtworkUrl = RowArtwork(row),
-                    Subtitle = "Sanatçı",
+                    Subtitle = Loc.Tr("Sanatçı"),
                     SourceUrl = $"https://music.youtube.com/channel/{browseId}",
                     Extra = name
                 });
@@ -1022,7 +1022,7 @@ public class YouTubeMusicService : MusicServiceBase
                 }, ct).ConfigureAwait(false);
                 using var doc = JsonDocument.Parse(raw);
                 var mine = new List<PlaylistInfo>();
-                foreach (var p in ParseTwoRowPlaylists(doc.RootElement, "Kitaplığın"))
+                foreach (var p in ParseTwoRowPlaylists(doc.RootElement, Loc.Tr("Kitaplığın")))
                 {
                     if (p.Id is "WL") continue;
                     if (seen.Add(p.Id)) mine.Add(p);
@@ -1031,7 +1031,7 @@ public class YouTubeMusicService : MusicServiceBase
                 {
                     sections.Add(new PlaylistSection
                     {
-                        Title = "Kitaplığın",
+                        Title = Loc.Tr("Kitaplığın"),
                         SourceId = "ytmusic",
                         Items = mine
                     });

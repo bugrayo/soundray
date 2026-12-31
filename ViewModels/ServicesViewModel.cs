@@ -67,10 +67,10 @@ public class ServiceCardVm : ObservableObject
     public ICommand ToggleYtManualCommand { get; }
 
     public string Id => _service.Id;
-    public string Name => _service.Name;
+    public string Name => Loc.Tr(_service.Name);
     public string Glyph => _service.Glyph;
-    public string Tagline => _service.Tagline;
-    public string Description => _service.Description;
+    public string Tagline => Loc.Tr(_service.Tagline);
+    public string Description => Loc.Tr(_service.Description);
     public SolidColorBrush BrandBrush { get; }
     public SolidColorBrush BrandSoftBrush { get; }
 
@@ -96,7 +96,7 @@ public class ServiceCardVm : ObservableObject
     }
 
     /// <summary>Kartta gösterilen kısa açıklama (uzun tanıtım metni yerine).</summary>
-    public string ShortDescription => Id switch
+    public string ShortDescription => Loc.Tr(Id switch
     {
         "spotify" => "Kitaplık, listeler ve arama",
         "apple" => "Hesabının listeleri ve Apple Music listeleri",
@@ -105,15 +105,15 @@ public class ServiceCardVm : ObservableObject
         "archive" => "Ücretsiz arşiv kayıtları",
         "radio" => "Canlı radyo istasyonları",
         _ => _service.Tagline
-    };
+    });
 
     public bool IsLoggedIn => IsSpotify ? _spotify?.IsLoggedIn == true
         : IsApple ? _apple?.HasAccount == true
         : IsYtMusic && _ytmusic?.HasAccount == true;
 
     public bool IsReady => _service.IsReady;
-    public string StatusText => _service.StatusText;
-    public string BadgeText
+    public string StatusText => Loc.Tr(_service.StatusText);
+    private string BadgeTextRaw
     {
         get
         {
@@ -129,6 +129,7 @@ public class ServiceCardVm : ObservableObject
         }
     }
 
+    public string BadgeText => Loc.Tr(BadgeTextRaw);
     public bool BadgeIsGood => IsSpotify
         ? (IsLoggedIn ? !NeedsReconnect : IsReady)
         : IsLoggedIn;
@@ -136,7 +137,7 @@ public class ServiceCardVm : ObservableObject
 
     public bool NeedsReconnect => IsSpotify && _spotify?.NeedsReconnectForLibrary == true;
     public string ReconnectHint => NeedsReconnect
-        ? "Çalma listelerin ve beğenilen şarkıların için Spotify'ı yeni izinlerle yeniden bağla."
+        ? Loc.Tr("Çalma listelerin ve beğenilen şarkıların için Spotify'ı yeni izinlerle yeniden bağla.")
         : string.Empty;
     public bool HasReconnectHint => !string.IsNullOrEmpty(ReconnectHint);
 
@@ -151,9 +152,9 @@ public class ServiceCardVm : ObservableObject
     {
         get
         {
-            if (IsSpotify) return ShowReconnect ? "Yeniden Bağlan" : IsLoggedIn ? "Yeniden Bağlan" : "Spotify ile Bağlan";
-            if (IsApple) return "Apple Music ile Bağlan";
-            return "YouTube Music ile Bağlan";
+            if (IsSpotify) return Loc.Tr(ShowReconnect || IsLoggedIn ? "Yeniden Bağlan" : "Spotify ile Bağlan");
+            if (IsApple) return Loc.Tr("Apple Music ile Bağlan");
+            return Loc.Tr("YouTube Music ile Bağlan");
         }
     }
 
@@ -191,7 +192,7 @@ public class ServiceCardVm : ObservableObject
     public string SpotifyRedirectUri => SpotifyService.RedirectUri;
     public bool ShowSpotifySetup => IsSpotify;
     public string SpotifySetupHint =>
-        "Spotify ile bağlanmak için developer.spotify.com/dashboard üzerinden ücretsiz bir uygulama oluştur, Client ID'yi (isteğe bağlı Client Secret) buraya gir ve yönlendirme adresi olarak yukarıdaki adresi ekle.";
+        Loc.Tr("Spotify ile bağlanmak için developer.spotify.com/dashboard üzerinden ücretsiz bir uygulama oluştur, Client ID'yi (isteğe bağlı Client Secret) buraya gir ve yönlendirme adresi olarak yukarıdaki adresi ekle.");
 
     // ---------------------------------------------------------------- Apple Music alanları
     public string AppleTokenInput
@@ -200,9 +201,9 @@ public class ServiceCardVm : ObservableObject
         set => Set(ref _appleTokenInput, value ?? string.Empty);
     }
 
-    public string AppleManualToggleText => _isAppleManualOpen
+    public string AppleManualToggleText => Loc.Tr(_isAppleManualOpen
         ? "Gelişmiş seçeneği gizle"
-        : "Gelişmiş: belirteci elle yapıştır";
+        : "Gelişmiş: belirteci elle yapıştır");
 
     public bool IsAppleManualOpen
     {
@@ -215,7 +216,7 @@ public class ServiceCardVm : ObservableObject
     }
 
     public string AppleSetupHint =>
-        "“Apple Music ile Bağlan”a bas, Apple ID'nle giriş yap; hesabın otomatik algılanır.";
+        Loc.Tr("“Apple Music ile Bağlan”a bas, Apple ID'nle giriş yap; hesabın otomatik algılanır.");
 
     // ---------------------------------------------------------------- YouTube Music alanları
     public string YtCookiesInput
@@ -234,15 +235,15 @@ public class ServiceCardVm : ObservableObject
         }
     }
 
-    public string YtManualToggleText => _isYtManualOpen
+    public string YtManualToggleText => Loc.Tr(_isYtManualOpen
         ? "Gelişmiş seçeneği gizle"
-        : "Gelişmiş: cookies.txt dosyası seç";
+        : "Gelişmiş: cookies.txt dosyası seç");
 
     public string YtSetupHint =>
-        "“YouTube Music ile Bağlan”a bas, Google hesabınla giriş yap; hesabın otomatik algılanır.";
+        Loc.Tr("“YouTube Music ile Bağlan”a bas, Google hesabınla giriş yap; hesabın otomatik algılanır.");
 
     public bool ShowBusy => IsBusy;
-    public string BusyText => _busyText;
+    public string BusyText => Loc.Tr(_busyText);
     public bool IsBusy
     {
         get => _isBusy;
@@ -516,8 +517,8 @@ public class ServiceCardVm : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "YouTube Music çerez dosyasını seç (cookies.txt)",
-            Filter = "Çerez dosyası (cookies.txt)|*.txt|Tüm dosyalar (*.*)|*.*",
+            Title = Loc.Tr("YouTube Music çerez dosyasını seç (cookies.txt)"),
+            Filter = Loc.Tr("Çerez dosyası (cookies.txt)|*.txt|Tüm dosyalar (*.*)|*.*"),
             CheckFileExists = true
         };
         try

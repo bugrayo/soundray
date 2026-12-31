@@ -291,7 +291,7 @@ public class AlbumsViewModel : ObservableObject
                 if (!string.IsNullOrWhiteSpace(cur.Album.Artist)) parts.Add(cur.Album.Artist.Trim());
                 if (!string.IsNullOrWhiteSpace(cur.Album.Year)) parts.Add(cur.Album.Year.Trim());
                 var count = cur.Tracks.Count > 0 ? cur.Tracks.Count : cur.Album.TrackCount;
-                if (count > 0) parts.Add($"{count} parça");
+                if (count > 0) parts.Add(Loc.F("track_count_fmt", count));
                 return string.Join(" · ", parts);
             }
             if (cur.Playlist != null)
@@ -299,12 +299,12 @@ public class AlbumsViewModel : ObservableObject
                 var parts = new List<string>();
                 if (!string.IsNullOrWhiteSpace(cur.Playlist.Owner)) parts.Add(cur.Playlist.Owner.Trim());
                 var count = DetailTracks.Count > 0 ? DetailTracks.Count : cur.Playlist.TrackCount;
-                if (count > 0) parts.Add($"{count} parça");
+                if (count > 0) parts.Add(Loc.F("track_count_fmt", count));
                 return string.Join(" · ", parts);
             }
             var art = cur.Artist!;
-            var sub = string.IsNullOrWhiteSpace(art.Subtitle) ? "Sanatçı" : art.Subtitle!.Trim();
-            if (cur.Albums.Count > 0) sub += $" · {cur.Albums.Count} albüm";
+            var sub = string.IsNullOrWhiteSpace(art.Subtitle) ? Loc.Tr("Sanatçı") : art.Subtitle!.Trim();
+            if (cur.Albums.Count > 0) sub += " · " + Loc.F("album_count_fmt", cur.Albums.Count);
             return sub;
         }
     }
@@ -312,7 +312,7 @@ public class AlbumsViewModel : ObservableObject
     public bool CanPlayDetail => DetailTracks.Count > 0;
     public bool HasDetailAlbums => DetailAlbums.Count > 0;
     public bool NoDetailAlbums => DetailAlbums.Count == 0;
-    public string ArtistAlbumsTabText => $"Albümler ({DetailAlbums.Count})";
+    public string ArtistAlbumsTabText => Loc.F("artist_albums_tab_fmt", DetailAlbums.Count);
 
     // ---------------------------------------------------------------- arama
     /// <summary>Verilen türde (albums / artists / playlists) etkin servislerde arar. Aynı sorgu tekrarında önbellekten anında döner.</summary>
@@ -371,13 +371,13 @@ public class AlbumsViewModel : ObservableObject
         Artists.Clear();
         Playlists.Clear();
         ErrorText = string.Empty;
-        ResultSummary = "Aranıyor…";
+        ResultSummary = Loc.Tr("Aranıyor…");
         RaiseState();
 
         if (targets.Count == 0)
         {
             IsSearching = false;
-            ErrorText = "Etkin servis yok. Ayarlar > Servisler'den bir servisi aç.";
+            ErrorText = Loc.T("no_active_service_msg");
             ResultSummary = string.Empty;
             RaiseState();
             return;
@@ -559,7 +559,7 @@ public class AlbumsViewModel : ObservableObject
         if (svc == null)
         {
             IsLoadingDetail = false;
-            DetailError = "Bu albümün kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.";
+            DetailError = Loc.Tr("Bu albümün kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.");
             RaiseDetailProps();
             return;
         }
@@ -604,7 +604,7 @@ public class AlbumsViewModel : ObservableObject
         entry.Tracks = DetailTracks.ToList();
 
         DetailError = tracks.Count == 0
-            ? (errors.Count > 0 ? Short(errors[0]) : "Albüm parçaları alınamadı. Lütfen tekrar dene.")
+            ? (errors.Count > 0 ? Short(errors[0]) : Loc.Tr("Albüm parçaları alınamadı. Lütfen tekrar dene."))
             : string.Empty;
         IsLoadingDetail = false;
         RaiseState();
@@ -630,7 +630,7 @@ public class AlbumsViewModel : ObservableObject
         if (svc == null)
         {
             IsLoadingDetail = false;
-            DetailError = "Bu sanatçının kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.";
+            DetailError = Loc.Tr("Bu sanatçının kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.");
             RaiseDetailProps();
             return;
         }
@@ -682,7 +682,7 @@ public class AlbumsViewModel : ObservableObject
         entry.Albums = DetailAlbums.ToList();
 
         DetailError = DetailTracks.Count == 0 && DetailAlbums.Count == 0
-            ? (errors.Count > 0 ? Short(errors[0]) : "Sanatçı bilgileri alınamadı. Lütfen tekrar dene.")
+            ? (errors.Count > 0 ? Short(errors[0]) : Loc.Tr("Sanatçı bilgileri alınamadı. Lütfen tekrar dene."))
             : string.Empty;
         IsLoadingDetail = false;
         RaiseState();
@@ -708,7 +708,7 @@ public class AlbumsViewModel : ObservableObject
         if (svc == null)
         {
             IsLoadingDetail = false;
-            DetailError = "Bu listenin kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.";
+            DetailError = Loc.Tr("Bu listenin kaynağı etkin değil. Ayarlar > Servisler'den servisi aç.");
             RaiseDetailProps();
             return;
         }
@@ -751,7 +751,7 @@ public class AlbumsViewModel : ObservableObject
         entry.Tracks = DetailTracks.ToList();
 
         DetailError = tracks.Count == 0
-            ? (errors.Count > 0 ? Short(errors[0]) : "Liste parçaları alınamadı. Lütfen tekrar dene.")
+            ? (errors.Count > 0 ? Short(errors[0]) : Loc.Tr("Liste parçaları alınamadı. Lütfen tekrar dene."))
             : string.Empty;
         IsLoadingDetail = false;
         RaiseState();

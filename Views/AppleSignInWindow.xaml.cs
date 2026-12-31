@@ -82,8 +82,8 @@ public partial class AppleSignInWindow : Window
         {
             _coreReady = false;
             ShowError(
-                "Giriş penceresi açılamadı",
-                "Microsoft Edge WebView2 çalışma zamanı başlatılamadı. Edge WebView2 Runtime'ı kurduktan sonra tekrar dene ya da aşağıdaki “Tarayıcıda Aç” düğmesini kullanıp belirteci elle yapıştır.\n\n" + ex.Message);
+                Loc.Tr("Giriş penceresi açılamadı"),
+                Loc.Tr("Microsoft Edge WebView2 çalışma zamanı başlatılamadı. Edge WebView2 Runtime'ı kurduktan sonra tekrar dene ya da aşağıdaki “Tarayıcıda Aç” düğmesini kullanıp belirteci elle yapıştır.") + "\n\n" + ex.Message);
         }
     }
 
@@ -113,8 +113,8 @@ public partial class AppleSignInWindow : Window
         if (!e.IsSuccess && !_firstNavigationDone)
         {
             ShowError(
-                "Apple Music sayfası yüklenemedi",
-                "İnternet bağlantını kontrol edip tekrar dene. Sayfa açılmazsa Apple Music'e tarayıcıdan giriş yapıp belirteci Ayarlar > Servisler bölümünden elle yapıştırabilirsin.");
+                Loc.Tr("Apple Music sayfası yüklenemedi"),
+                Loc.Tr("İnternet bağlantını kontrol edip tekrar dene. Sayfa açılmazsa Apple Music'e tarayıcıdan giriş yapıp belirteci Ayarlar > Servisler bölümünden elle yapıştırabilirsin."));
             return;
         }
         _firstNavigationDone = true;
@@ -125,11 +125,11 @@ public partial class AppleSignInWindow : Window
         var host = Browser.Source?.Host ?? string.Empty;
         if (host.Contains("music.apple.com", StringComparison.OrdinalIgnoreCase))
         {
-            SetStatus("Giriş bekleniyor… Apple ID'nle giriş yaptığında pencere kendiliğinden kapanır.", false);
+            SetStatus(Loc.Tr("Giriş bekleniyor… Apple ID'nle giriş yaptığında pencere kendiliğinden kapanır."), false);
         }
         else
         {
-            SetStatus("Apple ID ile giriş yapılıyor…", false);
+            SetStatus(Loc.Tr("Apple ID ile giriş yapılıyor…"), false);
         }
 
         await CheckForTokenAsync();
@@ -212,7 +212,7 @@ public partial class AppleSignInWindow : Window
         _captured = true;
         _poll?.Stop();
         CapturedToken = token.Trim().Trim('"');
-        SetStatus("Giriş algılandı · Apple Music hesabın bağlanıyor…", true);
+        SetStatus(Loc.Tr("Giriş algılandı · Apple Music hesabın bağlanıyor…"), true);
 
         // Kullanıcı kısa onay mesajını görsün, sonra pencere kendiliğinden kapanır.
         var closeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
@@ -249,7 +249,7 @@ public partial class AppleSignInWindow : Window
         ErrorTitle.Text = title;
         ErrorText.Text = message;
         ErrorPanel.Visibility = Visibility.Visible;
-        SetStatus("Bağlantı kurulamadı", false);
+        SetStatus(Loc.Tr("Bağlantı kurulamadı"), false);
     }
 
     private void OnReloadClick(object sender, RoutedEventArgs e)

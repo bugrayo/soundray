@@ -244,10 +244,10 @@
                         </Button.Template>
                     </Button>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
-                        <TextBlock Text="{Binding CurrentTrack.Title, FallbackValue='Bir şey çalmıyor', TargetNullValue='Bir şey çalmıyor'}"
+                        <TextBlock Text="{Binding PlayerTitleText}"
                                    FontFamily="{StaticResource UiTextFont}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding CurrentTrack.Subtitle, FallbackValue='Müzik aramaya başla', TargetNullValue='Müzik aramaya başla'}"
+                        <TextBlock Text="{Binding PlayerSubtitleText}"
                                    FontFamily="{StaticResource UiTextFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                     </StackPanel>

@@ -50,13 +50,13 @@ public class StatsViewModel : ObservableObject, IPageViewModel
     }
 
     public string TotalListenText { get; private set; } = "0 dk";
-    public string TotalListenSub { get; private set; } = "Henüz dinleme kaydı yok";
+    public string TotalListenSub { get; private set; } = Loc.Tr("Henüz dinleme kaydı yok");
     public string TotalPlaysText { get; private set; } = "0";
-    public string TotalPlaysSub { get; private set; } = "başlatılan parça";
+    public string TotalPlaysSub { get; private set; } = Loc.Tr("başlatılan parça");
     public string FavoritesCountText { get; private set; } = "0";
-    public string FavoritesSub { get; private set; } = "favori parça";
+    public string FavoritesSub { get; private set; } = Loc.Tr("favori parça");
     public string LibraryCountText { get; private set; } = "0";
-    public string LibrarySub { get; private set; } = "indirilen + yerel parça";
+    public string LibrarySub { get; private set; } = Loc.Tr("indirilen + yerel parça");
     public string WeekTotalText { get; private set; } = string.Empty;
     public bool HasTopTracks => TopTracks.Count > 0;
     public bool NoTopTracks => TopTracks.Count == 0;
@@ -73,14 +73,14 @@ public class StatsViewModel : ObservableObject, IPageViewModel
         var totalPlays = plays.Count;
 
         TotalListenText = FormatDuration(totalSeconds);
-        TotalListenSub = totalSeconds > 0 ? $"{totalPlays} parça çalındı" : "Henüz dinleme kaydı yok";
+        TotalListenSub = totalSeconds > 0 ? Loc.F("stats_tracks_played_fmt", totalPlays) : Loc.Tr("Henüz dinleme kaydı yok");
         TotalPlaysText = totalPlays.ToString("N0", CultureInfo.InvariantCulture);
         FavoritesCountText = _library.Favorites.Count.ToString();
         LibraryCountText = (_library.Downloads.Count + _local.ScannedTracks.Count(t => t.SourceId == "local")).ToString();
 
         // Son 7 gün
         var today = DateTime.Today;
-        var dayShort = new[] { "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt" };
+        var dayShort = new[] { "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt" }.Select(Loc.Tr).ToArray();
         var days = new List<(DateTime Day, double Seconds)>();
         for (var i = 6; i >= 0; i--)
         {
@@ -96,14 +96,14 @@ public class StatsViewModel : ObservableObject, IPageViewModel
             var height = seconds > 0 ? Math.Max(10, 112 * (seconds / maxSeconds)) : 5;
             WeekBars.Add(new WeekBarVm
             {
-                DayLabel = day == today ? "Bugün" : dayShort[(int)day.DayOfWeek],
-                ValueText = seconds >= 1 ? (minutes >= 1 ? $"{Math.Round(minutes)} dk" : "<1 dk") : "",
+                DayLabel = day == today ? Loc.Tr("Bugün") : dayShort[(int)day.DayOfWeek],
+                ValueText = seconds >= 1 ? (minutes >= 1 ? Loc.F("stats_minutes_fmt", Math.Round(minutes)) : Loc.T("stats_less_minute")) : "",
                 BarHeight = height,
                 HasListening = seconds > 0
             });
         }
         var weekSeconds = days.Sum(d => d.Seconds);
-        WeekTotalText = weekSeconds > 0 ? $"Bu hafta toplam {FormatDuration(weekSeconds)}" : "Bu hafta henüz dinleme yok";
+        WeekTotalText = weekSeconds > 0 ? Loc.F("stats_week_total_fmt", FormatDuration(weekSeconds)) : Loc.Tr("Bu hafta henüz dinleme yok");
         HasAnyListening = weekSeconds > 0;
         OnPropertyChanged(nameof(HasAnyListening));
 
@@ -129,9 +129,9 @@ public class StatsViewModel : ObservableObject, IPageViewModel
             TopTracks.Add(new TopTrackVm
             {
                 Rank = rank++,
-                Title = string.IsNullOrWhiteSpace(t.Title) ? "Bilinmeyen parça" : t.Title,
-                Artist = string.IsNullOrWhiteSpace(t.Artist) ? "Bilinmeyen sanatçı" : t.Artist,
-                CountText = $"{t.Count} kez",
+                Title = string.IsNullOrWhiteSpace(t.Title) ? Loc.Tr("Bilinmeyen parça") : t.Title,
+                Artist = string.IsNullOrWhiteSpace(t.Artist) ? Loc.Tr("Bilinmeyen sanatçı") : t.Artist,
+                CountText = Loc.F("stats_times_fmt", t.Count),
                 TimeText = FormatDuration(t.Seconds)
             });
         }
@@ -146,8 +146,8 @@ public class StatsViewModel : ObservableObject, IPageViewModel
             SourceShares.Add(new SourceShareVm
             {
                 Glyph = SourceGlyph(g.Id),
-                Name = PlayerViewModel.SourceNameOf(g.Id),
-                CountText = $"{g.Count} çalma",
+                Name = Loc.Tr(PlayerViewModel.SourceNameOf(g.Id)),
+                CountText = Loc.F("stats_plays_count_fmt", g.Count),
                 Percent = allCount > 0 ? g.Count * 100.0 / allCount : 0,
                 PercentText = allCount > 0 ? $"%{(int)Math.Round(g.Count * 100.0 / allCount)}" : "%0",
                 Brush = ThemeService.BrushFromHex(PlayerViewModel.SourceColor(g.Id))
@@ -185,8 +185,8 @@ public class StatsViewModel : ObservableObject, IPageViewModel
     public static string FormatDuration(double seconds)
     {
         var t = TimeSpan.FromSeconds(Math.Max(0, seconds));
-        if (t.TotalSeconds < 60) return $"{Math.Round(t.TotalSeconds)} sn";
-        if (t.TotalHours < 1) return $"{(int)t.TotalMinutes} dk";
-        return $"{(int)t.TotalHours} sa {t.Minutes} dk";
+        if (t.TotalSeconds < 60) return Loc.F("stats_seconds_fmt", Math.Round(t.TotalSeconds));
+        if (t.TotalHours < 1) return Loc.F("stats_minutes_fmt", (int)t.TotalMinutes);
+        return Loc.F("stats_hours_fmt", (int)t.TotalHours, t.Minutes);
     }
 }

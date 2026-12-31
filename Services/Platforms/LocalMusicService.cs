@@ -29,7 +29,7 @@ public class LocalMusicService : MusicServiceBase
     public override string Description =>
         "Bilgisayarınızdaki MP3, FLAC, M4A, OGG, OPUS, WAV ve WMA dosyalarını tarar; albüm kapağı, sanatçı ve süre bilgilerini etiketlerden okur. İnternet gerektirmez.";
     public override bool IsReady => true;
-    public override string StatusText => _tracks.Count > 0 ? $"{_tracks.Count} parça tarandı" : "Klasör ekleyin";
+    public override string StatusText => _tracks.Count > 0 ? Loc.F("local_tracks_scanned_fmt", _tracks.Count) : Loc.Tr("Klasör ekleyin");
     public override bool CanDownload => false;
     public override bool RequiresSetup => false;
 
@@ -102,7 +102,7 @@ public class LocalMusicService : MusicServiceBase
                     var track = ReadTrack(file);
                     if (track != null) result.Add(track);
                     var n = Interlocked.Increment(ref done);
-                    if (n % 15 == 0) progress?.Report($"{n} / {files.Count} dosya taranıyor…");
+                    if (n % 15 == 0) progress?.Report(Loc.F("scan_progress_fmt", n, files.Count));
                 });
             }, ct).ConfigureAwait(false);
         }
@@ -177,7 +177,7 @@ public class LocalMusicService : MusicServiceBase
 
             var fileName = Path.GetFileNameWithoutExtension(file);
             string title = fileName;
-            string artist = "Bilinmeyen sanatçı";
+            string artist = Loc.Tr("Bilinmeyen sanatçı");
             string album = Path.GetFileName(Path.GetDirectoryName(file) ?? string.Empty);
             TimeSpan duration = TimeSpan.Zero;
             string? artPath = null;

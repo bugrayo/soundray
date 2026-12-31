@@ -80,14 +80,14 @@ public class DownloadsViewModel : ObservableObject, IPageViewModel
     public bool HasItems => Items.Count > 0;
     public bool HasDownloaded => DownloadedTracks.Count > 0;
     public bool IsCompletelyEmpty => Items.Count == 0 && DownloadedTracks.Count == 0;
-    public string DownloadedHeader => $"İNDİRİLEN PARÇALAR ({DownloadedTracks.Count})";
+    public string DownloadedHeader => Loc.F("downloaded_header_fmt", DownloadedTracks.Count);
     public string OfflineReadyText => DownloadedTracks.Count == 0
-        ? "Çevrimdışı dinlemeye hazır"
-        : $"{DownloadedTracks.Count} parça çevrimdışına hazır";
+        ? Loc.Tr("Çevrimdışı dinlemeye hazır")
+        : Loc.F("downloaded_ready_fmt", DownloadedTracks.Count);
     public bool CanClearCompleted => Items.Any(i => i.IsCompleted || i.IsFailed);
     public string SummaryText => Items.Count == 0
-        ? (DownloadedTracks.Count > 0 ? $"{DownloadedTracks.Count} parça indirildi" : "İndirme kuyruğu boş")
-        : $"{ActiveCount} aktif · {CompletedCount} tamamlandı" + (FailedCount > 0 ? $" · {FailedCount} başarısız" : string.Empty);
+        ? (DownloadedTracks.Count > 0 ? Loc.F("downloaded_count_fmt", DownloadedTracks.Count) : Loc.Tr("İndirme kuyruğu boş"))
+        : Loc.F("downloads_active_fmt", ActiveCount, CompletedCount) + (FailedCount > 0 ? Loc.F("downloads_failed_fmt", FailedCount) : string.Empty);
 
     public void OnActivated()
     {

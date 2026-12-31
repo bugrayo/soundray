@@ -36,7 +36,7 @@ public class NotificationService
     public event Action<ToastMessage>? Raised;
 
     public void Show(string title, string message = "", ToastKind kind = ToastKind.Info)
-        => Raised?.Invoke(new ToastMessage { Title = title, Message = message, Kind = kind });
+        => Raised?.Invoke(new ToastMessage { Title = Loc.Tr(title), Message = Loc.Tr(message), Kind = kind });
 
     public void Info(string title, string message = "") => Show(title, message, ToastKind.Info);
     public void Success(string title, string message = "") => Show(title, message, ToastKind.Success);

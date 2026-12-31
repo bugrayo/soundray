@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using SoundRay.Services;
 
 namespace SoundRay.Models;
 
@@ -65,7 +66,7 @@ public class DownloadItem : INotifyPropertyChanged
 
     public string StatusText
     {
-        get => _statusText;
+        get => Loc.Tr(_statusText);
         set { if (_statusText == value) return; _statusText = value; OnPropertyChanged(); }
     }
 

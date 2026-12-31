@@ -373,7 +373,7 @@ public class SpotifyService : MusicServiceBase
             {
                 sections.Add(new PlaylistSection
                 {
-                    Title = "Kitaplığın",
+                    Title = Loc.Tr("Kitaplığın"),
                     SourceId = Id,
                     Items = { liked }
                 });
@@ -384,7 +384,7 @@ public class SpotifyService : MusicServiceBase
             {
                 sections.Add(new PlaylistSection
                 {
-                    Title = "Çalma listelerin",
+                    Title = Loc.Tr("Çalma listelerin"),
                     SourceId = Id,
                     Items = playlists
                 });
@@ -798,7 +798,7 @@ public class SpotifyService : MusicServiceBase
             SourceId = "spotify",
             Name = name,
             ArtworkUrl = SelectBestArtworkUrl(item),
-            Subtitle = "Sanatçı",
+            Subtitle = Loc.Tr("Sanatçı"),
             SourceUrl = string.IsNullOrWhiteSpace(url) ? $"https://open.spotify.com/artist/{id}" : url,
             Extra = name
         };
@@ -926,8 +926,8 @@ public class SpotifyService : MusicServiceBase
             {
                 Id = LikedPlaylistId,
                 SourceId = Id,
-                Name = "Beğenilen Şarkılar",
-                Description = "Spotify'da beğendiğin (kaydettiğin) şarkılar.",
+                Name = Loc.Tr("Beğenilen Şarkılar"),
+                Description = Loc.Tr("Spotify'da beğendiğin (kaydettiğin) şarkılar."),
                 Owner = Settings.SpotifyUserName,
                 ArtworkUrl = art,
                 TrackCount = total,
@@ -976,7 +976,7 @@ public class SpotifyService : MusicServiceBase
         var id = GetString(item, "id");
         if (string.IsNullOrWhiteSpace(id)) return null;
 
-        var name = GetString(item, "name") ?? "Adsız liste";
+        var name = GetString(item, "name") ?? Loc.Tr("Adsız liste");
         var ownerId = string.Empty;
         var owner = string.Empty;
         if (item.TryGetProperty("owner", out var ownerEl) && ownerEl.ValueKind == JsonValueKind.Object)
