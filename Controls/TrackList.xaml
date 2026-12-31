@@ -1,0 +1,277 @@
+<UserControl x:Class="SoundRay.Controls.TrackList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:SoundRay.Controls"
+             xmlns:conv="clr-namespace:SoundRay.Converters"
+             x:Name="Root"
+             xmlns:loc="clr-namespace:SoundRay.Services">
+    <UserControl.Resources>
+        <conv:TruthyToVisibilityConverter x:Key="Vis"/>
+
+        <!-- Bilgi penceresi eylem düğmesi -->
+        <Style x:Key="InfoActionButton" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ListBox x:Name="List"
+                 ItemsSource="{Binding ItemsSource, ElementName=Root}"
+                 Background="Transparent" BorderThickness="0" Padding="0,0,6,0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 VirtualizingPanel.CacheLength="1,1"
+                 VirtualizingPanel.CacheLengthUnit="Page"
+                 HorizontalContentAlignment="Stretch"
+                 FocusVisualStyle="{x:Null}"
+                 PreviewMouseLeftButtonUp="OnListClick"
+                 PreviewMouseRightButtonDown="OnListRightClick"
+                 ContextMenuOpening="OnContextMenuOpening"
+                 KeyDown="OnListKeyDown">
+            <ListBox.Template>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer x:Name="PART_ScrollViewer" Focusable="False" CanContentScroll="True"
+                                  Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter/>
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ContextMenu>
+                <ContextMenu x:Name="RowMenu">
+                    <MenuItem x:Name="MenuPlay" Header="{loc:Tr K026}" Icon="&#xE768;" Click="OnMenuPlay"/>
+                    <MenuItem x:Name="MenuQueue" Header="{loc:Tr K027}" Icon="&#xE710;" Click="OnMenuQueue"/>
+                    <MenuItem x:Name="MenuFav" Header="{loc:Tr K028}" Icon="&#xEB51;" Click="OnMenuFav"/>
+                    <MenuItem x:Name="MenuDownload" Header="{loc:Tr K029}" Icon="&#xE896;" Click="OnMenuDownload"/>
+                    <MenuItem x:Name="MenuDeleteDownload" Header="{loc:Tr K030}" Icon="&#xE74D;" Click="OnMenuDeleteDownload"/>
+                    <MenuItem x:Name="MenuRemove" Header="{loc:Tr K031}" Icon="&#xE738;" Click="OnMenuRemove" Visibility="Collapsed"/>
+                    <Separator/>
+                    <MenuItem x:Name="MenuInfo" Header="{loc:Tr K032}" Icon="&#xE946;" Click="OnMenuInfo"/>
+                    <MenuItem x:Name="MenuSource" Header="{loc:Tr K033}" Icon="&#xE8A7;" Click="OnMenuSource"/>
+                    <MenuItem x:Name="MenuFolder" Header="{loc:Tr K034}" Icon="&#xE8B7;" Click="OnMenuFolder"/>
+                </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,0,0,2"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="Row" CornerRadius="12" Padding="10,8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" Cursor="Hand">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Kapak -->
+                            <Grid Grid.Column="0" Width="44" Height="44" Margin="0,0,12,0">
+                                <Border CornerRadius="10" Background="{StaticResource ArtPlaceholderBrush}">
+                                    <TextBlock Text="&#xEC4F;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Image controls:ImageLoader.Source="{Binding ArtworkKey}" controls:ImageLoader.DecodeWidth="96"
+                                       Stretch="UniformToFill" controls:RoundedClip.Radius="10" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <Border x:Name="NowBadge" CornerRadius="10" Background="#A6000000" Visibility="Collapsed">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- Başlık / sanatçı + indirildi rozeti -->
+                            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}"
+                                               FontFamily="{StaticResource UiTextFont}" FontSize="13.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               FontFamily="{StaticResource UiTextFont}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border x:Name="DownloadedPill" Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0"
+                                        Background="{DynamicResource SuccessContainerBrush}" CornerRadius="8" Padding="7,3"
+                                        Visibility="{Binding ShowDownloadedBadge, Converter={StaticResource Vis}, FallbackValue=Collapsed}"
+                                        ToolTip="{loc:Tr K035}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{DynamicResource SuccessBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{loc:Tr K036}" FontFamily="{StaticResource UiTextFont}" FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Kaynak (yalnızca bazı sayfalarda) -->
+                            <Border Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="8,4"
+                                    Visibility="{Binding ShowSource, RelativeSource={RelativeSource AncestorType={x:Type controls:TrackList}}, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding SourceGlyph}" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="{Binding SourceName}" FontFamily="{StaticResource UiTextFont}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Süre -->
+                            <TextBlock Grid.Column="3" Text="{Binding DurationText}" Width="46" TextAlignment="Right" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource UiTextFont}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,6,0"/>
+
+                            <!-- Eylemler -->
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Bilgi (kaynak ayrıntıları) -->
+                                <Button x:Name="InfoBtn" Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" Click="OnInfoClick"
+                                        ToolTip="{loc:Tr K037}"
+                                        Visibility="{Binding ShowInfo, RelativeSource={RelativeSource AncestorType={x:Type controls:TrackList}}, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                                    <TextBlock Text="&#xE712;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                                </Button>
+                                <Button x:Name="FavBtn" Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" Click="OnFavoriteClick" ToolTip="{loc:Tr K015}">
+                                    <TextBlock x:Name="FavGlyph" Text="&#xEB51;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                                </Button>
+                                <!-- İndir / indiriliyor göstergesi: sabit 40 px yuva, indirilen satırlarda da sütunlar hizalı kalır -->
+                                <Grid Width="40" Height="32" VerticalAlignment="Center">
+                                    <Button x:Name="DlBtn" Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center" Click="OnDownloadClick" ToolTip="{loc:Tr K029}"
+                                            Visibility="{Binding ShowDownloadButton, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="13"/>
+                                    </Button>
+                                    <Border x:Name="DlProgress" Width="40" Height="32" CornerRadius="12" Background="{DynamicResource PrimarySoftBrush}"
+                                            ToolTip="{Binding AvailabilityText}"
+                                            Visibility="{Binding IsDownloading, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                                        <TextBlock Text="{Binding DownloadProgressText}" FontFamily="{StaticResource UiTextFont}" FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                                <Button x:Name="RemoveBtn" Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" Click="OnRemoveClick"
+                                        ToolTip="{Binding RemoveLabel, RelativeSource={RelativeSource AncestorType={x:Type controls:TrackList}}}"
+                                        Visibility="{Binding RemoveCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TrackList}}, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                                    <TextBlock Text="&#xE738;" FontFamily="{StaticResource IconFont}" FontSize="13"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Surface2Brush}"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter TargetName="NowBadge" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource PrimarySoftBrush}"/>
+                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                            <Setter TargetName="FavGlyph" Property="Text" Value="&#xEB52;"/>
+                            <Setter TargetName="FavBtn" Property="Foreground" Value="{DynamicResource TertiaryBrush}"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Boş durum -->
+        <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Margin="20">
+            <TextBlock Text="{Binding EmptyGlyph, ElementName=Root}" FontFamily="{StaticResource IconFont}" FontSize="38"
+                       Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Opacity="0.7"/>
+            <TextBlock Text="{Binding EmptyText, ElementName=Root}" Style="{StaticResource SecondaryTextStyle}"
+                       HorizontalAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"/>
+        </StackPanel>
+
+        <!-- Şarkı bilgisi penceresi: kaynak platform ve eylemler -->
+        <Popup x:Name="InfoPopup" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+               HorizontalOffset="-292" VerticalOffset="6" Closed="OnInfoPopupClosed">
+            <Border x:Name="InfoCard" Width="332" CornerRadius="16" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="16,14" Margin="6"
+                    DataContext="{Binding}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource PrimarySoftBrush}" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding SourceGlyph}" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                           Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SourceName}" FontFamily="{StaticResource UiTextFont}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="{loc:Tr K038}" Style="{StaticResource CaptionStyle}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Style="{StaticResource SmallIconButtonStyle}" Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Click="OnInfoCloseClick" ToolTip="{loc:Tr K003}">
+                            <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="11"/>
+                        </Button>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+
+                    <TextBlock Text="{Binding Title}" FontFamily="{StaticResource UiTextFont}" FontSize="14.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Subtitle}" FontFamily="{StaticResource UiTextFont}" FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    <TextBlock Text="{Binding SourceDetail}" Style="{StaticResource BodyTextStyle}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding AvailabilityText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontFamily="{StaticResource UiTextFont}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="270"/>
+                    </StackPanel>
+
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+
+                    <WrapPanel>
+                        <Button Style="{StaticResource InfoActionButton}" Click="OnInfoPlayClick">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{loc:Tr K025}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource InfoActionButton}" Click="OnInfoDownloadClick"
+                                Visibility="{Binding ShowDownloadButton, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{loc:Tr K029}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource InfoActionButton}" Click="OnInfoDeleteClick"
+                                Visibility="{Binding CanDeleteDownload, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource ErrorBrush}"/>
+                                <TextBlock Text="{loc:Tr K030}" VerticalAlignment="Center" Foreground="{DynamicResource ErrorBrush}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource InfoActionButton}" Click="OnInfoSourceClick"
+                                Visibility="{Binding HasSourceLink, Converter={StaticResource Vis}, FallbackValue=Collapsed}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{loc:Tr K033}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>
