@@ -108,6 +108,12 @@ public class PlayerViewModel : ObservableObject
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(250) };
         _timer.Tick += OnTick;
         _timer.Start();
+        Loc.LanguageChanged += () => OnUi(() =>
+        {
+            OnPropertyChanged(nameof(PlayerTitleText));
+            OnPropertyChanged(nameof(PlayerSubtitleText));
+            OnPropertyChanged(nameof(RepeatTooltip));
+        });
 
         _seekTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(110) };
         _seekTimer.Tick += (_, _) => ApplyPendingSeek();
@@ -175,8 +181,14 @@ public class PlayerViewModel : ObservableObject
     private bool _isLoading;
     public bool IsLoading { get => _isLoading; private set => Set(ref _isLoading, value); }
 
-    private string _statusText = "Hazır";
+    private string _statusText = Loc.T("status_ready");
     public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
+
+    /// <summary>Oynatıcı çubuğu / Şimdi Çalıyor başlığı: parça yokken de seçili dile göre yazılır.</summary>
+    public string PlayerTitleText => CurrentTrack?.Title ?? Loc.T("player_nothing");
+    public string PlayerSubtitleText => CurrentTrack?.Subtitle ?? Loc.T("player_start");
+
+    private string PlayStatusText() => string.IsNullOrEmpty(_playOriginNote) ? Loc.T("status_playing") : Loc.F("status_playing_from", _playOriginNote);
 
     /// <summary>Çalan akışın/parçanın ses kalitesi (ör. "AAC · 256 kbps", "MP3 · 320 kbps").</summary>
     public string QualityText
@@ -278,8 +290,8 @@ public class PlayerViewModel : ObservableObject
         if (!IsLoading && !_paused && _audio.IsPlaying && !IsPlaying)
         {
             IsPlaying = true;
-            if (StatusText is "Durduruldu" or "Duraklatıldı" or "Hazır" or "Yükleniyor…")
-                StatusText = string.IsNullOrEmpty(_playOriginNote) ? "Çalıyor" : $"Çalıyor · {_playOriginNote}";
+            if (StatusText == Loc.T("status_stopped") || StatusText == Loc.T("status_paused") || StatusText == Loc.T("status_ready") || StatusText == Loc.T("status_loading"))
+                StatusText = PlayStatusText();
         }
 
         // İndirme durumu değişince oynatıcı çubuğundaki indirme düğmesini tazele.
@@ -375,9 +387,9 @@ public class PlayerViewModel : ObservableObject
     public bool IsRepeatActive => _repeatMode != 0;
     public string RepeatTooltip => _repeatMode switch
     {
-        1 => "Tekrar: Tüm liste",
-        2 => "Tekrar: Tek parça",
-        _ => "Tekrar: Kapalı"
+        1 => Loc.T("repeat_all"),
+        2 => Loc.T("repeat_one"),
+        _ => Loc.T("repeat_off")
     };
 
     private bool _isNowPlayingOpen;
@@ -451,7 +463,7 @@ public class PlayerViewModel : ObservableObject
         _queue.Add(copy);
         Queue.Add(copy);
         RebuildUpNext();
-        _notify.Success("Sıraya eklendi", $"{track.DisplayArtist} — {track.Title}");
+        _notify.Success(Loc.T("queue_added"), $"{track.DisplayArtist} — {track.Title}");
     }
 
     private void RemoveFromQueue(Track? track)
@@ -490,7 +502,7 @@ public class PlayerViewModel : ObservableObject
             _wantPaused = true;
             _paused = true;
             IsPlaying = false;
-            StatusText = "Duraklatıldı";
+            StatusText = Loc.T("status_paused");
             _audio.Pause();
             return;
         }
@@ -499,7 +511,7 @@ public class PlayerViewModel : ObservableObject
             _wantPaused = false;
             _paused = false;
             IsPlaying = true;
-            StatusText = string.IsNullOrEmpty(_playOriginNote) ? "Çalıyor" : $"Çalıyor · {_playOriginNote}";
+            StatusText = PlayStatusText();
             _audio.Resume();
             return;
         }
@@ -571,7 +583,7 @@ public class PlayerViewModel : ObservableObject
         _lastPositionSeconds = 0;
         PositionSeconds = 0;
         SetActiveLyric(-1);
-        StatusText = "Durduruldu";
+        StatusText = Loc.T("status_stopped");
     }
 
     private void SetCurrentTrack(Track? track)
@@ -579,6 +591,8 @@ public class PlayerViewModel : ObservableObject
         foreach (var q in _queue) q.IsCurrent = false;
         if (track != null) track.IsCurrent = true;
         CurrentTrack = track;
+        OnPropertyChanged(nameof(PlayerTitleText));
+        OnPropertyChanged(nameof(PlayerSubtitleText));
     }
 
     private async Task PlayAtAsync(int index)
@@ -604,7 +618,7 @@ public class PlayerViewModel : ObservableObject
         IsLoading = true;
         IsPlaying = false;
         QualityText = string.Empty;
-        StatusText = "Yükleniyor…";
+        StatusText = Loc.T("status_loading");
         _lastPositionSeconds = 0;
         PositionSeconds = 0;
         SetCurrentTrack(track);
@@ -645,8 +659,8 @@ public class PlayerViewModel : ObservableObject
                 IsLoading = false;
                 IsPlaying = false;
                 IsLyricsLoading = false;
-                StatusText = "Çevrimdışı mod açık";
-                _notify.Warning("Çevrimdışı mod açık", $"{track.DisplayArtist} — {track.Title} indirilmediği için çalınamıyor.");
+                StatusText = Loc.T("status_offline");
+                _notify.Warning(Loc.T("err_offline_title"), Loc.F("err_offline_msg", track.DisplayArtist, track.Title));
                 return;
             }
             else if (_services.TryGetValue(track.SourceId, out svc))
@@ -682,41 +696,15 @@ public class PlayerViewModel : ObservableObject
 
             if (stream == null)
             {
+                // Önemli: Akış bulunamadığında ASLA harici uygulama/tarayıcı açılmaz; yalnızca uygulama içi bildirim gösterilir.
                 _loading = false;
                 IsLoading = false;
                 IsPlaying = false;
-
-                var externalOk = false;
-                if (svc != null)
-                {
-                    string? msg = null;
-                    try { msg = await svc.TryPlayExternallyAsync(track, ct).ConfigureAwait(true); }
-                    catch (OperationCanceledException) { return; }
-                    catch { }
-                    if (gen != _generation) return;
-                    if (!string.IsNullOrEmpty(msg))
-                    {
-                        externalOk = true;
-                        StatusText = msg;
-                        _notify.Success(msg, $"{track.DisplayArtist} — {track.Title}");
-                    }
-                }
-
-                if (!externalOk)
-                {
-                    StatusText = "Harici uygulamada açılıyor";
-                    if (track.SourceId == "local" || track.SourceId == "download")
-                        _notify.Error("Dosya bulunamadı", $"{track.DisplayArtist} — {track.Title} bilgisayarda bulunamadı.");
-                    else
-                        _notify.Warning("Akış bulunamadı", $"{track.DisplayArtist} — {track.Title} için oynatılabilir bir eşleşme bulunamadı.");
-
-                    try
-                    {
-                        if (svc != null) await svc.OpenExternallyAsync(track).ConfigureAwait(true);
-                        else if (!string.IsNullOrWhiteSpace(track.SourceUrl)) MusicServiceBase.OpenUrl(track.SourceUrl!);
-                    }
-                    catch { }
-                }
+                StatusText = Loc.T("status_no_stream");
+                if (track.SourceId == "local" || track.SourceId == "download")
+                    _notify.Error(Loc.T("err_file_not_found"), Loc.F("err_file_not_found_msg", track.DisplayArtist, track.Title));
+                else
+                    _notify.Warning(Loc.T("err_stream_not_found"), Loc.F("err_stream_not_found_msg", track.DisplayArtist, track.Title));
                 return;
             }
 
@@ -734,7 +722,7 @@ public class PlayerViewModel : ObservableObject
                 _loadWatchdog.Stop();
                 _loading = false;
                 IsLoading = false;
-                StatusText = "Hazır";
+                StatusText = Loc.T("status_ready");
             }
         }
         catch (Exception ex)
@@ -744,8 +732,8 @@ public class PlayerViewModel : ObservableObject
             _loading = false;
             IsLoading = false;
             IsPlaying = false;
-            StatusText = "Oynatılamadı";
-            _notify.Error("Parça oynatılamadı", $"{track.DisplayArtist} — {track.Title}: {ShortError(ex.Message)}");
+            StatusText = Loc.T("status_failed");
+            _notify.Error(Loc.T("err_play_failed"), Loc.F("err_play_failed_msg", track.DisplayArtist, track.Title, ShortError(ex.Message)));
         }
     }
 
@@ -768,7 +756,7 @@ public class PlayerViewModel : ObservableObject
             _loading = false;
             IsLoading = false;
             IsPlaying = false;
-            StatusText = "Başka kaynak deneniyor…";
+            StatusText = Loc.T("status_trying_other");
             try
             {
                 var (stream, fallbackId) = await ResolveFallbackStreamAsync(track, ct).ConfigureAwait(true);
@@ -780,7 +768,7 @@ public class PlayerViewModel : ObservableObject
                     IsLoading = true;
                     IsPlaying = false;
                     QualityText = BuildQualityText(stream, track);
-                    StatusText = "Yükleniyor…";
+                    StatusText = Loc.T("status_loading");
                     _watchdogGen = gen;
                     _audio.Play(stream);
                     _loadWatchdog.Stop();
@@ -796,9 +784,9 @@ public class PlayerViewModel : ObservableObject
         _loading = false;
         IsLoading = false;
         IsPlaying = false;
-        StatusText = "Akış başlamadı";
+        StatusText = Loc.T("status_not_started");
         try { _audio.Stop(); } catch { }
-        _notify.Error("Parça başlatılamadı", $"{track.DisplayArtist} — {track.Title} zaman aşımına uğradı.");
+        _notify.Error(Loc.T("err_timeout_title"), Loc.F("err_timeout_msg", track.DisplayArtist, track.Title));
     }
 
     // ---------------------------------------------------------------- eşleşmeli oynatma (Spotify vb.)
@@ -991,7 +979,7 @@ public class PlayerViewModel : ObservableObject
             _loading = false;
             IsLoading = false;
             IsPlaying = true;
-            StatusText = string.IsNullOrEmpty(_playOriginNote) ? "Çalıyor" : $"Çalıyor · {_playOriginNote}";
+            StatusText = PlayStatusText();
             var track = CurrentTrack;
             if (track != null)
             {
@@ -1001,7 +989,7 @@ public class PlayerViewModel : ObservableObject
         else
         {
             IsPlaying = true;
-            StatusText = string.IsNullOrEmpty(_playOriginNote) ? "Çalıyor" : $"Çalıyor · {_playOriginNote}";
+            StatusText = PlayStatusText();
         }
     }
 
@@ -1011,7 +999,7 @@ public class PlayerViewModel : ObservableObject
         if (!_wantPaused) return; // eski/gecikmiş olay; kullanıcı devam etmeyi istedi
         _paused = true;
         IsPlaying = false;
-        StatusText = "Duraklatıldı";
+        StatusText = Loc.T("status_paused");
     }
 
     private void OnStopped()
@@ -1021,8 +1009,8 @@ public class PlayerViewModel : ObservableObject
         if (_audio.IsPlaying) return;
         IsPlaying = false;
         _paused = false;
-        if (StatusText is "Çalıyor" or "Yükleniyor…" || StatusText.StartsWith("Çalıyor · ", StringComparison.Ordinal))
-            StatusText = "Durduruldu";
+        if (StatusText == Loc.T("status_playing") || StatusText == Loc.T("status_loading") || StatusText.StartsWith(Loc.T("status_playing") + " · ", StringComparison.Ordinal))
+            StatusText = Loc.T("status_stopped");
     }
 
     private void OnEndReached()
@@ -1038,7 +1026,7 @@ public class PlayerViewModel : ObservableObject
         if (CurrentTrack.IsLive)
         {
             IsPlaying = false;
-            StatusText = "Yayın sona erdi";
+            StatusText = Loc.T("status_live_ended");
             return;
         }
         await NextAsync(auto: true);
@@ -1054,9 +1042,9 @@ public class PlayerViewModel : ObservableObject
         _wantPaused = false;
         IsLoading = false;
         IsPlaying = false;
-        StatusText = "Oynatılamadı";
-        _notify.Error("Parça oynatılamadı",
-            track != null ? $"{track.DisplayArtist} — {track.Title} akışına ulaşılamadı." : "Akışa ulaşılamadı.");
+        StatusText = Loc.T("status_failed");
+        _notify.Error(Loc.T("err_play_failed"),
+            track != null ? Loc.F("err_stream_unreachable", track.DisplayArtist, track.Title) : Loc.T("err_stream_unreachable_generic"));
     }
 
     // ---------------------------------------------------------------- sözler
@@ -1092,7 +1080,7 @@ public class PlayerViewModel : ObservableObject
                 Lyrics.Add(line);
             }
             HasLyrics = true;
-            LyricsSource = res.Synced ? $"Eşzamanlı · {res.Source}" : $"Düz metin · {res.Source}";
+            LyricsSource = res.Synced ? Loc.F("lyrics_synced_fmt", res.Source) : Loc.F("lyrics_plain_fmt", res.Source);
             _activeLyricIndex = -1;
             UpdateLyricsPosition(TimeSpan.FromSeconds(_lastPositionSeconds));
         }
@@ -1113,7 +1101,7 @@ public class PlayerViewModel : ObservableObject
         var idx = -1;
         for (var i = 0; i < Lyrics.Count; i++)
         {
-            if (Lyrics[i].Time <= pos + TimeSpan.FromMilliseconds(250)) idx = i;
+            if (Lyrics[i].Time <= pos) idx = i;
             else break;
         }
         SetActiveLyric(idx);
@@ -1154,7 +1142,7 @@ public class PlayerViewModel : ObservableObject
                         "OGG" or "OGA" => "OGG",
                         "OPUS" => "Opus",
                         "WAV" => "WAV",
-                        _ => string.IsNullOrWhiteSpace(ext) ? "Ses" : ext
+                        _ => string.IsNullOrWhiteSpace(ext) ? Loc.T("audio_stream") : ext
                     };
                     var kbps = 0;
                     try
@@ -1179,10 +1167,10 @@ public class PlayerViewModel : ObservableObject
                 return premium ? "AAC · 256 kbps" : "AAC · 128 kbps";
             }
             if (sourceId == "soundcloud") return "MP3 · 128 kbps";
-            if (sourceId == "archive") return "Ses akışı";
-            if (sourceId == "radio") return "Canlı yayın";
+            if (sourceId == "archive") return Loc.T("audio_stream");
+            if (sourceId == "radio") return Loc.T("live_stream");
             if (!string.IsNullOrWhiteSpace(fmt)) return fmt!;
-            return "Ses akışı";
+            return Loc.T("audio_stream");
         }
         catch
         {
@@ -1235,7 +1223,7 @@ public class PlayerViewModel : ObservableObject
 
     private static string ShortError(string? msg)
     {
-        if (string.IsNullOrWhiteSpace(msg)) return "bilinmeyen hata";
+        if (string.IsNullOrWhiteSpace(msg)) return Loc.T("err_unknown");
         msg = msg.Trim();
         return msg.Length > 140 ? msg[..140] + "…" : msg;
     }
