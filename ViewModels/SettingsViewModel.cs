@@ -40,9 +40,11 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
 
     public ObservableCollection<AccentOption> Accents { get; } = new();
     public ObservableCollection<LanguageOption> Languages { get; } = new();
+    public ObservableCollection<LanguageOption> StartPages { get; } = new();
+    public ObservableCollection<LanguageOption> LyricsSizes { get; } = new();
     public ServicesViewModel Services { get; }
 
-    public string AppVersion => "0.1 Beta";
+    public string AppVersion => "0.1.1 Beta";
     public string VersionLabel => Loc.F("version_fmt", AppVersion);
     public string Copyright => "© 2026 bugrayo · Apache-2.0";
     public string ComponentsNote => Loc.T("about_components");
@@ -55,29 +57,21 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
         _notify = notify;
         Services = services;
 
-        foreach (var p in ThemeService.Palettes)
-        {
-            Accents.Add(new AccentOption
-            {
-                Id = p.Id,
-                Label = p.Label,
-                Preview = ThemeService.BrushFromHex(p.Primary),
-                Container = ThemeService.BrushFromHex(p.PrimaryContainer),
-                IsSelected = string.Equals(p.Id, theme.Current.Id, StringComparison.OrdinalIgnoreCase)
-            });
-        }
-
+        BuildAccents();
         BuildLanguages();
+        BuildPersonalization();
         Loc.LanguageChanged += () =>
         {
             var d = Application.Current?.Dispatcher;
-            if (d == null || d.CheckAccess()) { BuildLanguages(); RaiseLanguageProps(); }
-            else d.BeginInvoke(() => { BuildLanguages(); RaiseLanguageProps(); });
+            if (d == null || d.CheckAccess()) { BuildAccents(); BuildLanguages(); BuildPersonalization(); RaiseLanguageProps(); }
+            else d.BeginInvoke(() => { BuildAccents(); BuildLanguages(); BuildPersonalization(); RaiseLanguageProps(); });
         };
 
         SelectTabCommand = new RelayCommand<string>(id => { if (!string.IsNullOrWhiteSpace(id)) Tab = id!; });
         SelectAccentCommand = new RelayCommand<AccentOption>(SelectAccent);
         SelectLanguageCommand = new RelayCommand<LanguageOption>(SelectLanguage);
+        SelectStartPageCommand = new RelayCommand<LanguageOption>(SelectStartPage);
+        SelectLyricsSizeCommand = new RelayCommand<LanguageOption>(SelectLyricsSize);
         BrowseDownloadFolderCommand = new RelayCommand(BrowseDownloadFolder);
         BrowseFfmpegCommand = new RelayCommand(BrowseFfmpeg);
         OpenDownloadFolderCommand = new RelayCommand(OpenDownloadFolder);
@@ -110,6 +104,80 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
     public ICommand SelectTabCommand { get; }
     public ICommand SelectAccentCommand { get; }
     public ICommand SelectLanguageCommand { get; }
+    public ICommand SelectStartPageCommand { get; }
+    public ICommand SelectLyricsSizeCommand { get; }
+
+    private void BuildAccents()
+    {
+        Accents.Clear();
+        foreach (var p in ThemeService.Palettes)
+        {
+            Accents.Add(new AccentOption
+            {
+                Id = p.Id,
+                Label = Loc.T("palette_" + p.Id),
+                Preview = ThemeService.BrushFromHex(p.Primary),
+                Container = ThemeService.BrushFromHex(p.PrimaryContainer),
+                IsSelected = string.Equals(p.Id, _theme.Current.Id, StringComparison.OrdinalIgnoreCase)
+            });
+        }
+    }
+
+    private void BuildPersonalization()
+    {
+        var page = (_settings.Settings.StartPage ?? "home").ToLowerInvariant();
+        StartPages.Clear();
+        StartPages.Add(new LanguageOption { Id = "home", Label = Loc.T("start_home"), IsSelected = page == "home" });
+        StartPages.Add(new LanguageOption { Id = "search", Label = Loc.T("start_search"), IsSelected = page == "search" });
+        StartPages.Add(new LanguageOption { Id = "library", Label = Loc.T("start_library"), IsSelected = page == "library" });
+        StartPages.Add(new LanguageOption { Id = "playlists", Label = Loc.T("start_playlists"), IsSelected = page == "playlists" });
+
+        var size = Math.Clamp(_settings.Settings.LyricsSize, 0, 2);
+        LyricsSizes.Clear();
+        LyricsSizes.Add(new LanguageOption { Id = "0", Label = Loc.T("lyrics_small"), IsSelected = size == 0 });
+        LyricsSizes.Add(new LanguageOption { Id = "1", Label = Loc.T("lyrics_medium"), IsSelected = size == 1 });
+        LyricsSizes.Add(new LanguageOption { Id = "2", Label = Loc.T("lyrics_large"), IsSelected = size == 2 });
+    }
+
+    private void SelectStartPage(LanguageOption? option)
+    {
+        if (option == null) return;
+        _settings.Settings.StartPage = option.Id;
+        _settings.Save();
+        BuildPersonalization();
+    }
+
+    private void SelectLyricsSize(LanguageOption? option)
+    {
+        if (option == null || !int.TryParse(option.Id, out var size)) return;
+        _settings.Settings.LyricsSize = Math.Clamp(size, 0, 2);
+        _settings.Save();
+        BuildPersonalization();
+    }
+
+    public bool ReduceMotion
+    {
+        get => _settings.Settings.ReduceMotion;
+        set
+        {
+            if (_settings.Settings.ReduceMotion == value) return;
+            _settings.Settings.ReduceMotion = value;
+            _settings.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool BackdropMotion
+    {
+        get => _settings.Settings.BackdropMotion;
+        set
+        {
+            if (_settings.Settings.BackdropMotion == value) return;
+            _settings.Settings.BackdropMotion = value;
+            _settings.Save();
+            OnPropertyChanged();
+        }
+    }
 
     private void BuildLanguages()
     {
@@ -138,6 +206,9 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
         OnPropertyChanged(nameof(VersionLabel));
         OnPropertyChanged(nameof(ComponentsNote));
         OnPropertyChanged(nameof(Languages));
+        OnPropertyChanged(nameof(StartPages));
+        OnPropertyChanged(nameof(LyricsSizes));
+        OnPropertyChanged(nameof(Accents));
     }
     public ICommand BrowseDownloadFolderCommand { get; }
     public ICommand BrowseFfmpegCommand { get; }
@@ -183,7 +254,7 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
         }
     }
 
-    public string OfflineHint => "Açıkken yalnızca indirilmiş parçalar çalar.";
+    public string OfflineHint => Loc.Tr("Açıkken yalnızca indirilmiş parçalar çalar.");
 
     public string FfmpegPath
     {
@@ -205,13 +276,15 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
     private bool _isFfmpegFound;
     public bool IsFfmpegFound { get => _isFfmpegFound; private set => Set(ref _isFfmpegFound, value); }
 
-    public string ConvertHint => "İndirilen YouTube parçaları FFmpeg varsa MP3'e dönüştürülür.";
+    public string ConvertHint => Loc.Tr("İndirilen YouTube parçaları FFmpeg varsa MP3'e dönüştürülür.");
 
     public void OnActivated()
     {
         OnPropertyChanged(nameof(DownloadFolder));
         OnPropertyChanged(nameof(ConvertToMp3));
         OnPropertyChanged(nameof(OfflineMode));
+        OnPropertyChanged(nameof(ReduceMotion));
+        OnPropertyChanged(nameof(BackdropMotion));
         OnPropertyChanged(nameof(FfmpegPath));
         RefreshFfmpeg();
         Services.RefreshAll();
@@ -223,7 +296,7 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
         if (!string.IsNullOrWhiteSpace(explicitPath) && File.Exists(explicitPath))
         {
             IsFfmpegFound = true;
-            FfmpegStatus = $"ffmpeg bulundu: {explicitPath}";
+            FfmpegStatus = Loc.F("ffmpeg_found_fmt", explicitPath);
             return;
         }
         if (!string.IsNullOrWhiteSpace(explicitPath) && !File.Exists(explicitPath))
@@ -232,12 +305,12 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
             if (fallback != null)
             {
                 IsFfmpegFound = true;
-                FfmpegStatus = $"Girilen yol bulunamadı. Otomatik bulunan: {fallback}";
+                FfmpegStatus = Loc.F("ffmpeg_fallback_fmt", fallback);
             }
             else
             {
                 IsFfmpegFound = false;
-                FfmpegStatus = "Girilen konumda ffmpeg.exe bulunamadı.";
+                FfmpegStatus = Loc.Tr("Girilen konumda ffmpeg.exe bulunamadı.");
             }
             return;
         }
@@ -245,12 +318,12 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
         if (found != null)
         {
             IsFfmpegFound = true;
-            FfmpegStatus = $"Otomatik bulundu: {found}";
+            FfmpegStatus = Loc.F("ffmpeg_auto_found_fmt", found);
         }
         else
         {
             IsFfmpegFound = false;
-            FfmpegStatus = "ffmpeg bulunamadı.";
+            FfmpegStatus = Loc.Tr("ffmpeg bulunamadı.");
         }
     }
 
@@ -265,7 +338,7 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
 
     private void BrowseDownloadFolder()
     {
-        var dialog = new OpenFolderDialog { Title = "İndirme klasörünü seç", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = Loc.Tr("İndirme klasörünü seç"), Multiselect = false };
         try { dialog.InitialDirectory = Directory.Exists(DownloadFolder) ? DownloadFolder : AppPaths.DefaultDownloadDir; } catch { }
         if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
             DownloadFolder = dialog.FolderName;
@@ -275,8 +348,8 @@ public class SettingsViewModel : ObservableObject, IPageViewModel
     {
         var dialog = new OpenFileDialog
         {
-            Title = "ffmpeg.exe dosyasını seç",
-            Filter = "ffmpeg (ffmpeg.exe)|ffmpeg.exe|Çalıştırılabilir dosyalar (*.exe)|*.exe|Tüm dosyalar (*.*)|*.*",
+            Title = Loc.Tr("ffmpeg.exe dosyasını seç"),
+            Filter = "ffmpeg (ffmpeg.exe)|ffmpeg.exe|" + Loc.Tr("Çalıştırılabilir dosyalar (*.exe)|*.exe|Tüm dosyalar (*.*)|*.*"),
             CheckFileExists = true
         };
         try

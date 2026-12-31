@@ -54,7 +54,15 @@ public class ThemeService
         new AccentPalette("amber", "Kehribar",
             "#EAC081", "#422D00", "#5F4100", "#F6DFC1",
             "#D6C4AD", "#524531", "#F2E0C8",
-            "#B2CEAA", "#344D2F", "#D4E8CD")
+            "#B2CEAA", "#344D2F", "#D4E8CD"),
+        new AccentPalette("crimson", "Kızıl",
+            "#FFB3AC", "#690006", "#93000D", "#FFDAD6",
+            "#E7BDB7", "#5B3F3D", "#FFDAD6",
+            "#D8C38A", "#54441F", "#F4E0A8"),
+        new AccentPalette("emerald", "Zümrüt",
+            "#9BD5A2", "#00391A", "#14512B", "#B6F1BD",
+            "#B4CCB6", "#374A3A", "#D0E8D2",
+            "#A1CFDA", "#0A4A56", "#BDE9F4")
     };
 
     public AccentPalette Current { get; private set; } = Palettes[0];

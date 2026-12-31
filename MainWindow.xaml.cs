@@ -201,6 +201,15 @@ public partial class MainWindow : Window
 
     private void AnimatePage()
     {
+        if (AppServices.Settings?.Settings.ReduceMotion == true)
+        {
+            PageHost.BeginAnimation(OpacityProperty, null);
+            PageShift.BeginAnimation(TranslateTransform.YProperty, null);
+            PageHost.Opacity = 1;
+            PageShift.Y = 0;
+            _firstPage = false;
+            return;
+        }
         var duration = _firstPage ? TimeSpan.FromMilliseconds(420) : TimeSpan.FromMilliseconds(240);
         _firstPage = false;
 

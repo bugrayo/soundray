@@ -43,6 +43,16 @@ public class AppSettings
     public string Accent { get; set; } = "mono";
     /// <summary>Arayüz dili: "auto" (sistem dili; Türkçe değilse İngilizce), "tr", "en", "de", "fr", "es".</summary>
     public string Language { get; set; } = "auto";
+
+    // Kişiselleştirme
+    /// <summary>Uygulama açılış sayfası: "home", "search", "library", "playlists".</summary>
+    public string StartPage { get; set; } = "home";
+    /// <summary>Sayfa geçişleri ve arka plan gibi hareketleri azaltır.</summary>
+    public bool ReduceMotion { get; set; }
+    /// <summary>Şimdi Çalıyor ekranındaki yumuşak arka plan hareketi.</summary>
+    public bool BackdropMotion { get; set; } = true;
+    /// <summary>Şimdi Çalıyor söz yazı boyutu: 0 küçük, 1 orta, 2 büyük.</summary>
+    public int LyricsSize { get; set; } = 1;
 }
 
 public class SavedPlaylistLink

@@ -42,7 +42,14 @@ public class MainViewModel : ObservableObject
         SettingsVm = new SettingsViewModel(settings, theme, notify, ServicesVm);
         StatsVm = new StatsViewModel(library, local);
 
-        _currentPage = Home;
+        // Kişiselleştirme: kullanıcının seçtiği başlangıç sayfası
+        switch ((settings.Settings.StartPage ?? "home").ToLowerInvariant())
+        {
+            case "search": _currentKey = "search"; _currentPage = Search; break;
+            case "library": _currentKey = "library"; _currentPage = LibraryVm; break;
+            case "playlists": _currentKey = "playlists"; _currentPage = PlaylistsVm; break;
+            default: _currentKey = "home"; _currentPage = Home; break;
+        }
 
         NavigateCommand = new RelayCommand<string>(key => Navigate(key ?? "home"));
         DismissToastCommand = new RelayCommand<ToastMessage>(t => { if (t != null && Toasts.Contains(t)) Toasts.Remove(t); });
@@ -62,6 +69,7 @@ public class MainViewModel : ObservableObject
         };
 
         Home.OnActivated();
+        if (_currentPage is IPageViewModel startVm && !ReferenceEquals(_currentPage, Home)) startVm.OnActivated();
     }
 
     public object CurrentPage
@@ -78,7 +86,7 @@ public class MainViewModel : ObservableObject
     public bool IsStatsSelected { get => _currentKey == "stats"; set { if (value) Navigate("stats"); } }
     public bool IsSettingsSelected { get => _currentKey == "settings"; set { if (value) Navigate("settings"); } }
 
-    public string VersionText => "SoundRay 0.1 Beta";
+    public string VersionText => "SoundRay 0.1.1 Beta";
     public string LibrarySummaryText => Loc.F("summary_lib", _library.Favorites.Count, _library.Recent.Count);
 
     public void Navigate(string key)
