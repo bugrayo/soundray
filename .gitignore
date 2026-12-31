@@ -1,0 +1,12 @@
+# Derleme çıktıları
+bin/
+obj/
+publish/
+dist/
+*.user
+*.suo
+.vs/
+
+# Kurulum/çalışma çıktıları
+*.msi
+*-Setup-*.exe
