@@ -9,10 +9,6 @@
         <conv:TruthyToVisibilityConverter x:Key="Vis"/>
         <conv:HexBrushConverter x:Key="Hex"/>
 
-        <!-- Sinematik söz efektleri: uzak satırlar yumuşakça bulanık, aktif satır parlar -->
-        <BlurEffect x:Key="LyricBlur" Radius="1.4" KernelType="Gaussian" RenderingBias="Performance"/>
-        <DropShadowEffect x:Key="LyricGlow" Color="#D6C4FF" BlurRadius="26" ShadowDepth="0" Opacity="0.55"/>
-
         <Style x:Key="OverlayToggleButton" TargetType="Button" BasedOn="{StaticResource PlayerIconButtonStyle}">
             <Setter Property="Width" Value="44"/>
             <Setter Property="Height" Value="44"/>
@@ -79,20 +75,6 @@
                     <ScaleTransform x:Name="BackdropScale" ScaleX="1.24" ScaleY="1.24"/>
                 </Image.RenderTransform>
                 <Image.RenderTransformOrigin>0.5,0.5</Image.RenderTransformOrigin>
-                <Image.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
-                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                <DoubleAnimation Storyboard.TargetName="BackdropScale" Storyboard.TargetProperty="ScaleX" From="1.22" To="1.34" Duration="0:0:26">
-                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="BackdropScale" Storyboard.TargetProperty="ScaleY" From="1.22" To="1.34" Duration="0:0:26">
-                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
-                                </DoubleAnimation>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Image.Triggers>
                 <Image.Effect>
                     <BlurEffect Radius="78" KernelType="Gaussian" RenderingBias="Performance"/>
                 </Image.Effect>
@@ -108,8 +90,8 @@
         <Grid Margin="48,54,40,22">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.0*" MinWidth="420"/>
-                <ColumnDefinition Width="28"/>
-                <ColumnDefinition Width="1.0*" MinWidth="400"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="1.15*" MinWidth="430"/>
             </Grid.ColumnDefinitions>
 
             <!-- ===================== SOL: Kapak + bilgi + kontroller ===================== -->
@@ -132,10 +114,10 @@
                     </Grid>
 
                     <!-- Başlık -->
-                    <TextBlock Text="{Binding CurrentTrack.Title, FallbackValue='Bir şey çalmıyor', TargetNullValue='Bir şey çalmıyor'}"
+                    <TextBlock Text="{Binding PlayerTitleText}"
                                FontFamily="{StaticResource UiFont}" FontSize="30" FontWeight="Bold" Foreground="#F5F1F8"
                                HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="500" Margin="0,24,0,0"/>
-                    <TextBlock Text="{Binding CurrentTrack.Subtitle, FallbackValue='', TargetNullValue=''}"
+                    <TextBlock Text="{Binding PlayerSubtitleText}"
                                FontFamily="{StaticResource UiTextFont}" FontSize="15.5" Foreground="#CFC8DA"
                                HorizontalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="470" Margin="0,7,0,0"/>
 
@@ -220,148 +202,138 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- ===================== SAĞ: Sinematik sözler + sıra ===================== -->
-            <Border Grid.Column="2" CornerRadius="26" Background="#E61A1821" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="26,20,16,16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+            <!-- ===================== SAĞ: Sinematik sözler + sıra (kutusuz, bulanık arka planın üstünde) ===================== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                    <!-- Başlık (kaynak etiketi yok) -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,8,8">
-                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="17" Foreground="{DynamicResource PrimaryBrush}"
-                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="{loc:Tr K107}" Style="{StaticResource SectionTitleStyle}" FontSize="19"/>
-                    </StackPanel>
+                <!-- Başlık (kaynak etiketi yok) -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,8,8">
+                    <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="18" Foreground="#F5F1F8"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="{loc:Tr K107}" Style="{StaticResource SectionTitleStyle}" FontSize="20" Foreground="#F5F1F8"/>
+                </StackPanel>
 
-                    <!-- Söz içeriği -->
-                    <Grid Grid.Row="1">
-                        <!-- Eşzamanlı sözler: sinematik, akan, bulanıklaşan satırlar -->
-                        <ScrollViewer x:Name="LyricsScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
-                                      Padding="0,0,10,0" Focusable="False" BorderThickness="0" Background="Transparent"
-                                      Visibility="{Binding IsLyricsSynced, Converter={StaticResource Vis}}">
-                            <ItemsControl x:Name="LyricsItems" ItemsSource="{Binding Lyrics}" Margin="0,265,0,265" Focusable="False">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" Margin="14,10"
-                                                   FontFamily="{StaticResource UiFont}">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource LyricFarBrush}"/>
-                                                    <Setter Property="FontSize" Value="17"/>
-                                                    <Setter Property="FontWeight" Value="Normal"/>
-                                                    <Setter Property="Effect" Value="{StaticResource LyricBlur}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsNear}" Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource LyricNearBrush}"/>
-                                                            <Setter Property="FontSize" Value="20"/>
-                                                            <Setter Property="FontWeight" Value="Medium"/>
-                                                            <Setter Property="Effect" Value="{x:Null}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                            <Setter Property="Foreground" Value="#FFFFFF"/>
-                                                            <Setter Property="FontSize" Value="28"/>
-                                                            <Setter Property="FontWeight" Value="Bold"/>
-                                                            <Setter Property="Effect" Value="{StaticResource LyricGlow}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                <!-- Söz içeriği: kutu yok; yazılar doğrudan bulanık arka planın üzerinde -->
+                <Grid Grid.Row="1">
+                    <!-- Eşzamanlı sözler: GPU üzerinde yumuşak kayan, ölçeklenen ve belirginleşen satırlar -->
+                    <Grid x:Name="LyricsViewport" ClipToBounds="True" Visibility="{Binding IsLyricsSynced, Converter={StaticResource Vis}}">
+                        <ItemsControl x:Name="LyricsItems" ItemsSource="{Binding Lyrics}" VerticalAlignment="Top" Focusable="False">
+                            <ItemsControl.RenderTransform>
+                                <TranslateTransform x:Name="LyricsShift"/>
+                            </ItemsControl.RenderTransform>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center"
+                                               FontFamily="{StaticResource UiFont}" FontSize="26" FontWeight="SemiBold"
+                                               Foreground="#F5F1F8" LineHeight="35" LineStackingStrategy="BlockLineHeight"
+                                               Margin="10,6" RenderTransformOrigin="0.5,0.5" Opacity="0.28">
+                                        <TextBlock.RenderTransform>
+                                            <ScaleTransform ScaleX="0.86" ScaleY="0.86"/>
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <!-- Düz metin sözler -->
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0"
-                                      Visibility="{Binding IsLyricsSynced, Converter={StaticResource Vis}, ConverterParameter=invert}">
-                            <ItemsControl ItemsSource="{Binding Lyrics}" Margin="0,8,0,8">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" Margin="18,7"
-                                                   FontFamily="{StaticResource UiFont}" FontSize="18" FontWeight="Medium" Foreground="#E9E4F0"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-
-                        <!-- Yükleniyor -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding IsLyricsLoading, Converter={StaticResource Vis}}">
-                            <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource TextMutedBrush}"
-                                       HorizontalAlignment="Center" Opacity="0.7"/>
-                            <TextBlock Text="{loc:Tr K108}" Style="{StaticResource SecondaryTextStyle}" FontSize="13.5" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        </StackPanel>
-
-                        <!-- Henüz parça yok -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300"
-                                    Visibility="{Binding HasNoTrack, Converter={StaticResource Vis}}">
-                            <Border Width="64" Height="64" CornerRadius="20" Background="{DynamicResource Surface3Brush}" HorizontalAlignment="Center">
-                                <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="25" Foreground="{DynamicResource TextMutedBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="{loc:Tr K109}" Style="{StaticResource SectionTitleStyle}" FontSize="17"
-                                       HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                        </StackPanel>
-
-                        <!-- Söz bulunamadı -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300"
-                                    Visibility="{Binding HasNoLyrics, Converter={StaticResource Vis}}">
-                            <Border Width="64" Height="64" CornerRadius="20" Background="{DynamicResource Surface3Brush}" HorizontalAlignment="Center">
-                                <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="25" Foreground="{DynamicResource TextMutedBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="{loc:Tr K110}" Style="{StaticResource SectionTitleStyle}" FontSize="17"
-                                       HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                        </StackPanel>
+                        <!-- Enstrüman girişi: ilk söz zamanı gelene kadar ortada nabız gibi atan nota -->
+                        <TextBlock x:Name="IntroNote" Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="34"
+                                   Foreground="#F5F1F8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <ScaleTransform x:Name="IntroNoteScale" ScaleX="0.9" ScaleY="0.9"/>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
                     </Grid>
 
-                    <!-- Sıradakiler -->
-                    <StackPanel Grid.Row="2" Margin="0,12,8,0" Visibility="{Binding HasQueue, Converter={StaticResource Vis}}">
-                        <Border Height="1" Background="#1FFFFFFF" Margin="0,0,0,10"/>
-                        <TextBlock Text="{loc:Tr K111}" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" Margin="2,0,0,4"/>
-                        <ScrollViewer MaxHeight="126" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding UpNext}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding DataContext.JumpToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}" Cursor="Hand" FocusVisualStyle="{x:Null}" Background="Transparent" BorderThickness="0"
-                                                HorizontalContentAlignment="Stretch" Height="44" ToolTip="{loc:Tr K112}">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Bd" CornerRadius="10" Padding="8,0" Background="Transparent">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="*"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11"
-                                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="2,0,10,0"/>
-                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding Title}" FontFamily="{StaticResource UiTextFont}" FontSize="12.5" FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
-                                                                <TextBlock Text="{Binding DisplayArtist}" FontFamily="{StaticResource UiTextFont}" FontSize="11.5"
-                                                                           Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
-                                                            </StackPanel>
-                                                        </Grid>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface3Brush}"/>
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                    <!-- Düz metin sözler -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0"
+                                  Visibility="{Binding IsLyricsSynced, Converter={StaticResource Vis}, ConverterParameter=invert}">
+                        <ItemsControl ItemsSource="{Binding Lyrics}" Margin="0,8,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" Margin="18,7"
+                                               FontFamily="{StaticResource UiFont}" FontSize="19" FontWeight="Medium" Foreground="#ECE7F4"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Yükleniyor -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding IsLyricsLoading, Converter={StaticResource Vis}}">
+                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="#C9C3D6"
+                                   HorizontalAlignment="Center" Opacity="0.85"/>
+                        <TextBlock Text="{loc:Tr K108}" Style="{StaticResource SecondaryTextStyle}" FontSize="13.5" Foreground="#D8D2E4"
+                                   HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                    </StackPanel>
+
+                    <!-- Henüz parça yok -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300" Visibility="{Binding HasNoTrack, Converter={StaticResource Vis}}">
+                        <Border Width="64" Height="64" CornerRadius="20" Background="#26FFFFFF" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="25" Foreground="#D8D2E4"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{loc:Tr K109}" Style="{StaticResource SectionTitleStyle}" FontSize="17" Foreground="#F5F1F8"
+                                   HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                    </StackPanel>
+
+                    <!-- Söz bulunamadı -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300" Visibility="{Binding HasNoLyrics, Converter={StaticResource Vis}}">
+                        <Border Width="64" Height="64" CornerRadius="20" Background="#26FFFFFF" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="25" Foreground="#D8D2E4"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{loc:Tr K110}" Style="{StaticResource SectionTitleStyle}" FontSize="17" Foreground="#F5F1F8"
+                                   HorizontalAlignment="Center" Margin="0,14,0,0"/>
                     </StackPanel>
                 </Grid>
-            </Border>
+
+                <!-- Sıradakiler -->
+                <StackPanel Grid.Row="2" Margin="0,10,8,0" Visibility="{Binding HasQueue, Converter={StaticResource Vis}}">
+                    <Border Height="1" Background="#26FFFFFF" Margin="0,0,0,10"/>
+                    <TextBlock Text="{loc:Tr K111}" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" Foreground="#D8D2E4" Margin="2,0,0,4"/>
+                    <ScrollViewer MaxHeight="126" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding UpNext}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.JumpToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" Cursor="Hand" FocusVisualStyle="{x:Null}" Background="Transparent" BorderThickness="0"
+                                            HorizontalContentAlignment="Stretch" Height="44" ToolTip="{loc:Tr K112}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" CornerRadius="10" Padding="8,0" Background="Transparent">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                                                   Foreground="#C9C3D6" VerticalAlignment="Center" Margin="2,0,10,0"/>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource UiTextFont}" FontSize="12.5" FontWeight="SemiBold"
+                                                                       Foreground="#F5F1F8" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding DisplayArtist}" FontFamily="{StaticResource UiTextFont}" FontSize="11.5"
+                                                                       Foreground="#CFC8DA" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
