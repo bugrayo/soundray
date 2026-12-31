@@ -1,0 +1,286 @@
+<UserControl x:Class="SoundRay.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SoundRay.Controls"
+             xmlns:conv="clr-namespace:SoundRay.Converters"
+             xmlns:loc="clr-namespace:SoundRay.Services">
+    <UserControl.Resources>
+        <conv:TruthyToVisibilityConverter x:Key="Vis"/>
+
+        <!-- Kitaplık liste kartı: yuvarlatılmış kapak, arkasında kare hover yok -->
+        <Style x:Key="PlaylistCardStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,8,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Başlık -->
+        <Grid Grid.Row="0">
+            <TextBlock Text="{loc:Tr K008}" Style="{StaticResource PageTitleStyle}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Visibility="{Binding IsLocalTab, Converter={StaticResource Vis}}">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RescanCommand}" Margin="0,0,8,0" Padding="14,7" MinHeight="36" ToolTip="{loc:Tr K086}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{loc:Tr K087}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddFolderCommand}" Padding="16,7" MinHeight="36">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{loc:Tr K088}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Sekmeler + liste eylemleri -->
+        <Grid Grid.Row="1" Margin="0,14,0,14">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton Style="{StaticResource TabRadioStyle}" GroupName="LibTabs" Content="{Binding PlaylistsTabText}"
+                             IsChecked="{Binding IsPlaylistsTab, Mode=OneWay}" Command="{Binding SelectTabCommand}" CommandParameter="0"/>
+                <RadioButton Style="{StaticResource TabRadioStyle}" GroupName="LibTabs" Content="{Binding FavoritesTabText}"
+                             IsChecked="{Binding IsFavoritesTab, Mode=OneWay}" Command="{Binding SelectTabCommand}" CommandParameter="1"/>
+                <RadioButton Style="{StaticResource TabRadioStyle}" GroupName="LibTabs" Content="{Binding RecentsTabText}"
+                             IsChecked="{Binding IsRecentTab, Mode=OneWay}" Command="{Binding SelectTabCommand}" CommandParameter="2"/>
+                <RadioButton Style="{StaticResource TabRadioStyle}" GroupName="LibTabs" Content="{Binding DownloadsTabText}"
+                             IsChecked="{Binding IsDownloadsTab, Mode=OneWay}" Command="{Binding SelectTabCommand}" CommandParameter="3"/>
+                <RadioButton Style="{StaticResource TabRadioStyle}" GroupName="LibTabs" Content="{Binding LocalTabText}"
+                             IsChecked="{Binding IsLocalTab, Mode=OneWay}" Command="{Binding SelectTabCommand}" CommandParameter="4"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Visibility="{Binding ShowLibraryActions, Converter={StaticResource Vis}}">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PlayAllCommand}" Padding="14,7" MinHeight="34" Margin="0,0,6,0"
+                        IsEnabled="{Binding CanPlayOrShuffle}" ToolTip="{loc:Tr K049}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="{loc:Tr K025}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource GhostButtonStyle}" Command="{Binding ShuffleCommand}" Padding="13,7" MinHeight="34"
+                        IsEnabled="{Binding CanPlayOrShuffle}" ToolTip="{loc:Tr K045}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="{loc:Tr K016}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- İçerik -->
+        <Grid Grid.Row="2">
+
+            <!-- ============ LİSTELERİM: liste ızgarası ============ -->
+            <Grid Visibility="{Binding ShowPlaylistGrid, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Button Grid.Row="0" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding GoImportCommand}"
+                        HorizontalAlignment="Left" Padding="14,7" MinHeight="34" Margin="0,0,0,14" ToolTip="{loc:Tr K089}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="{loc:Tr K090}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0"
+                                  Visibility="{Binding HasPlaylists, Converter={StaticResource Vis}}">
+                        <ItemsControl ItemsSource="{Binding Playlists}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource PlaylistCardStyle}" Width="168" Margin="0,0,16,18"
+                                            Command="{Binding DataContext.OpenPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" ToolTip="{loc:Tr K040}">
+                                        <StackPanel Width="168">
+                                            <Grid Width="168" Height="168">
+                                                <Border CornerRadius="18" Background="{DynamicResource Surface2Brush}">
+                                                    <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="38"
+                                                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <Image c:ImageLoader.Source="{Binding ArtworkUrl}" c:ImageLoader.DecodeWidth="336"
+                                                       Stretch="UniformToFill" c:RoundedClip.Radius="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Name}" FontFamily="{StaticResource UiTextFont}" FontSize="13.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="2,10,2,0"/>
+                                            <TextBlock Text="{Binding TrackCountText}" FontFamily="{StaticResource UiTextFont}" FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,3,2,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380"
+                                Visibility="{Binding NoPlaylists, Converter={StaticResource Vis}}">
+                        <Border Width="76" Height="76" CornerRadius="22" Background="{DynamicResource Surface2Brush}" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource PrimaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{loc:Tr K091}" Style="{StaticResource SectionTitleStyle}" FontSize="19" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                        <TextBlock Style="{StaticResource BodyTextStyle}" TextAlignment="Center" Margin="0,6,0,14"
+                                   Text="{loc:Tr K092}"/>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding GoImportCommand}" HorizontalAlignment="Center" Padding="16,7" MinHeight="34">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{loc:Tr K093}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- ============ LİSTELERİM: liste detayı ============ -->
+            <Grid Visibility="{Binding ShowPlaylistDetail, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButtonStyle}" Width="36" Height="36" Content="&#xE72B;" FontSize="13"
+                                Command="{Binding BackToPlaylistsCommand}" ToolTip="{loc:Tr K094}" Margin="0,0,10,0" Focusable="False"/>
+                        <Grid Width="64" Height="64" Margin="0,0,14,0">
+                            <Border CornerRadius="14" Background="{DynamicResource Surface2Brush}">
+                                <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Image c:ImageLoader.Source="{Binding SelectedPlaylistArtworkUrl}" c:ImageLoader.DecodeWidth="160"
+                                   Stretch="UniformToFill" c:RoundedClip.Radius="14" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding SelectedPlaylistName}" FontFamily="{StaticResource UiFont}" FontSize="21" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+                            <TextBlock Text="{Binding SelectedPlaylistCountText}" Style="{StaticResource SecondaryTextStyle}" FontSize="12.5" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding PlayAllCommand}" Padding="16,7" MinHeight="36" FontSize="12.5"
+                                Margin="0,0,6,0" IsEnabled="{Binding CanPlayOrShuffle}" ToolTip="{loc:Tr K049}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{loc:Tr K025}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShuffleCommand}" Padding="14,7" MinHeight="36" FontSize="12.5"
+                                Margin="0,0,6,0" IsEnabled="{Binding CanPlayOrShuffle}" ToolTip="{loc:Tr K045}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{loc:Tr K016}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding DownloadPlaylistCommand}" Padding="14,7" MinHeight="36" FontSize="12.5"
+                                Margin="0,0,6,0" IsEnabled="{Binding CanPlayOrShuffle}" ToolTip="{loc:Tr K050}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="{loc:Tr K029}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource IconButtonStyle}" Width="36" Height="36" Content="&#xE74D;" FontSize="13"
+                                Foreground="{DynamicResource ErrorBrush}" Focusable="False" ToolTip="{loc:Tr K095}"
+                                Command="{Binding RemovePlaylistCommand}" CommandParameter="{Binding SelectedPlaylist}"/>
+                    </StackPanel>
+                </Grid>
+
+                <c:TrackList Grid.Row="1" ItemsSource="{Binding PlaylistTracks}" EmptyGlyph="&#xE8FD;" ShowSource="False" ShowInfo="True"
+                             EmptyText="{loc:Tr K096}"/>
+            </Grid>
+
+            <!-- ============ FAVORİLER ============ -->
+            <c:TrackList ItemsSource="{Binding Favorites}" EmptyGlyph="&#xEB51;" ShowSource="False" ShowInfo="True"
+                         EmptyText="{loc:Tr K097}"
+                         Visibility="{Binding IsFavoritesTab, Converter={StaticResource Vis}}"/>
+
+            <!-- ============ SON ÇALINANLAR ============ -->
+            <c:TrackList ItemsSource="{Binding Recents}" EmptyGlyph="&#xE81C;" ShowSource="False" ShowInfo="True"
+                         EmptyText="{loc:Tr K098}"
+                         Visibility="{Binding IsRecentTab, Converter={StaticResource Vis}}"/>
+
+            <!-- ============ İNDİRİLENLER ============ -->
+            <c:TrackList ItemsSource="{Binding DownloadedTracks}" EmptyGlyph="&#xE896;" ShowSource="False" ShowInfo="True"
+                         EmptyText="{loc:Tr K099}"
+                         Visibility="{Binding IsDownloadsTab, Converter={StaticResource Vis}}"/>
+
+            <!-- ============ YEREL MÜZİK ============ -->
+            <Grid Visibility="{Binding IsLocalTab, Converter={StaticResource Vis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource CardInsetStyle}" Padding="14,11" Margin="0,0,8,10" Background="{DynamicResource SurfaceBrush}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="{loc:Tr K100}" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                         Visibility="{Binding IsScanning, Converter={StaticResource Vis}}"/>
+                                <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip="{Binding ScanStatus}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{loc:Tr K101}" Style="{StaticResource BodyTextStyle}" Margin="0,8,0,0"
+                                   Visibility="{Binding NoFolders, Converter={StaticResource Vis}}"/>
+
+                        <ItemsControl ItemsSource="{Binding Folders}" Margin="0,9,0,-8" Visibility="{Binding HasFolders, Converter={StaticResource Vis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Surface3Brush}" CornerRadius="10" Padding="10,4,4,4" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource PrimaryBrush}"
+                                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"
+                                                       MaxWidth="380" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
+                                            <Button Style="{StaticResource SmallIconButtonStyle}" Width="24" Height="24" Content="&#xE711;" FontSize="9"
+                                                    Margin="6,0,0,0" ToolTip="{loc:Tr K102}" Focusable="False"
+                                                    Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <c:TrackList Grid.Row="1" ItemsSource="{Binding LocalTracks}" EmptyGlyph="&#xE8B7;" ShowSource="False" ShowInfo="True"
+                             EmptyText="{loc:Tr K103}"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
